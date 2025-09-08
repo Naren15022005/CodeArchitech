@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/business.dart';
+import '../models/transaction.dart';
 import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import '../services/data_service.dart';
 import '../utils/snackbar_helper.dart';
 import 'business_detail_screen.dart';
+import 'package:intl/intl.dart';
 
 class BusinessesScreen extends StatefulWidget {
   const BusinessesScreen({Key? key}) : super(key: key);
@@ -15,26 +17,74 @@ class BusinessesScreen extends StatefulWidget {
 
 class _BusinessesScreenState extends State<BusinessesScreen> {
   Box<Business>? businessBox;
+  Box<Transaction>? transactionBox;
   bool isAddingBusiness = false;
   Business? editingBusiness;
 
   // Form fields
   final TextEditingController nameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController initialInvestmentController =
+      TextEditingController();
   String selectedType = 'retail';
   String selectedColor = '#51cf66';
+  bool useAvailableFunds = false;
 
   @override
   void initState() {
     super.initState();
     businessBox = Hive.box<Business>('businesses');
+    transactionBox = Hive.box<Transaction>('transactions');
+    // Listen to DataService changes
+    DataService.instance.addListener(_onDataChanged);
   }
 
   @override
   void dispose() {
     nameController.dispose();
     descriptionController.dispose();
+    initialInvestmentController.dispose();
+    // Remove listener to prevent memory leaks
+    DataService.instance.removeListener(_onDataChanged);
     super.dispose();
+  }
+
+  void _onDataChanged() {
+    if (mounted) {
+      setState(() {
+        // Refresh the UI when data changes
+        businessBox = Hive.box<Business>('businesses');
+      });
+    }
+  }
+
+  // Calcular total disponible de todos los ingresos
+  double _calculateTotalAvailable() {
+    if (transactionBox == null) return 0.0;
+
+    double income = 0.0;
+    double transfers = 0.0;
+
+    for (var transaction in transactionBox!.values) {
+      if (transaction.type == 'income') {
+        income += transaction.amount;
+      } else if (transaction.businessId == 'GLOBAL_TRANSFER' &&
+          transaction.type == 'expense') {
+        // Restar las transferencias usadas
+        transfers += transaction.amount;
+      }
+    }
+    return income - transfers;
+  }
+
+  // Formatear moneda
+  String formatCurrency(double amount) {
+    final formatter = NumberFormat.currency(
+      locale: 'es_CO',
+      symbol: '\$',
+      decimalDigits: 0,
+    );
+    return formatter.format(amount);
   }
 
   final List<Map<String, dynamic>> businessTypes = [
@@ -51,23 +101,60 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
   ];
 
   final List<String> colorPalette = [
-    '#51cf66', '#ff6b6b', '#4dabf7', '#ffd43b', '#9775fa',
-    '#ff8cc8', '#20c997', '#fd7e14', '#868e96', '#fa5252',
-    '#7c4dff', '#00bcd4', '#4caf50', '#ff9800', '#e91e63',
+    '#51cf66',
+    '#ff6b6b',
+    '#4dabf7',
+    '#ffd43b',
+    '#9775fa',
+    '#ff8cc8',
+    '#20c997',
+    '#fd7e14',
+    '#868e96',
+    '#fa5252',
+    '#7c4dff',
+    '#00bcd4',
+    '#4caf50',
+    '#ff9800',
+    '#e91e63',
   ];
 
   void handleAddBusiness() async {
     if (nameController.text.trim().isEmpty) {
-      SnackBarHelper.showError(
-        context,
-        'Nombre requerido',
-        subtitle: 'Por favor ingresa un nombre para el negocio'
-      );
+      SnackBarHelper.showError(context, 'Nombre requerido',
+          subtitle: 'Por favor ingresa un nombre para el negocio');
       return;
     }
 
+    // Validar inversión inicial si se está usando fondos disponibles
+    double initialInvestment = 0.0;
+    if (useAvailableFunds &&
+        initialInvestmentController.text.trim().isNotEmpty) {
+      try {
+        initialInvestment =
+            double.parse(initialInvestmentController.text.trim());
+        double totalAvailable = _calculateTotalAvailable();
+
+        if (initialInvestment > totalAvailable) {
+          SnackBarHelper.showError(context, 'Monto insuficiente',
+              subtitle:
+                  'Solo tienes ${formatCurrency(totalAvailable)} disponible');
+          return;
+        }
+
+        if (initialInvestment <= 0) {
+          SnackBarHelper.showError(context, 'Monto inválido',
+              subtitle: 'El monto debe ser mayor a 0');
+          return;
+        }
+      } catch (e) {
+        SnackBarHelper.showError(context, 'Monto inválido',
+            subtitle: 'Por favor ingresa un número válido');
+        return;
+      }
+    }
+
     Business business;
-    
+
     if (editingBusiness != null) {
       // Actualizar negocio existente
       business = editingBusiness!;
@@ -93,19 +180,39 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
     // Guardar usando DataService para persistencia automática
     await DataService.instance.saveBusiness(business);
 
+    // Si es un nuevo negocio y se usó inversión inicial, crear transacciones
+    if (editingBusiness == null && useAvailableFunds && initialInvestment > 0) {
+      // Transacción del negocio (gasto)
+      final transaction = Transaction(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        businessId: business.id,
+        amount: initialInvestment,
+        type: 'expense',
+        description: 'Inversión inicial del negocio',
+        date: DateTime.now().toIso8601String(),
+      );
+
+      // Transacción de transferencia global (resta del total disponible)
+      final transferTransaction = Transaction(
+        id: '${DateTime.now().millisecondsSinceEpoch + 1}',
+        businessId: 'GLOBAL_TRANSFER',
+        amount: initialInvestment,
+        type: 'expense',
+        description: 'Transferencia para inversión inicial en ${business.name}',
+        date: DateTime.now().toIso8601String(),
+      );
+
+      await DataService.instance.saveTransaction(transaction);
+      await DataService.instance.saveTransaction(transferTransaction);
+    }
+
     // Mostrar mensaje de éxito
     if (editingBusiness != null) {
-      SnackBarHelper.showSuccess(
-        context,
-        'Negocio actualizado',
-        subtitle: business.name
-      );
+      SnackBarHelper.showSuccess(context, 'Negocio actualizado',
+          subtitle: business.name);
     } else {
-      SnackBarHelper.showSuccess(
-        context,
-        'Negocio creado exitosamente',
-        subtitle: business.name
-      );
+      SnackBarHelper.showSuccess(context, 'Negocio creado exitosamente',
+          subtitle: business.name);
     }
 
     resetForm();
@@ -117,8 +224,10 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
   void resetForm() {
     nameController.clear();
     descriptionController.clear();
+    initialInvestmentController.clear();
     selectedType = 'retail';
     selectedColor = '#51cf66';
+    useAvailableFunds = false;
   }
 
   void editBusiness(Business business) {
@@ -145,7 +254,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF232140),
-        title: const Text('Eliminar Negocio', style: TextStyle(color: Colors.white)),
+        title: const Text('Eliminar Negocio',
+            style: TextStyle(color: Colors.white)),
         content: Text(
           '¿Estás seguro de que quieres eliminar "${business.name}"?',
           style: const TextStyle(color: Color(0xFFB6A7FF)),
@@ -153,26 +263,25 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar', style: TextStyle(color: Color(0xFF666666))),
+            child: const Text('Cancelar',
+                style: TextStyle(color: Color(0xFF666666))),
           ),
           TextButton(
             onPressed: () async {
               // Guardar el nombre antes de eliminar
               String businessName = business.name;
-              
+
               // Usar DataService para eliminar con persistencia automática
               await DataService.instance.deleteBusiness(business);
               setState(() {});
               Navigator.pop(context);
-              
+
               // Mostrar mensaje de éxito
-              SnackBarHelper.showInfo(
-                context,
-                'Negocio eliminado',
-                subtitle: businessName
-              );
+              SnackBarHelper.showInfo(context, 'Negocio eliminado',
+                  subtitle: businessName);
             },
-            child: const Text('Eliminar', style: TextStyle(color: Color(0xFFff6b6b))),
+            child: const Text('Eliminar',
+                style: TextStyle(color: Color(0xFFff6b6b))),
           ),
         ],
       ),
@@ -188,16 +297,26 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
 
   IconData getBusinessIconData(String iconName) {
     switch (iconName) {
-      case 'storefront': return FeatherIcons.shoppingBag;
-      case 'food': return FeatherIcons.coffee;
-      case 'laptop': return FeatherIcons.monitor;
-      case 'heart-pulse': return FeatherIcons.heart;
-      case 'school': return FeatherIcons.bookOpen;
-      case 'bank': return FeatherIcons.dollarSign;
-      case 'car': return FeatherIcons.truck;
-      case 'music-note': return FeatherIcons.music;
-      case 'handshake': return FeatherIcons.users;
-      default: return FeatherIcons.briefcase;
+      case 'storefront':
+        return FeatherIcons.shoppingBag;
+      case 'food':
+        return FeatherIcons.coffee;
+      case 'laptop':
+        return FeatherIcons.monitor;
+      case 'heart-pulse':
+        return FeatherIcons.heart;
+      case 'school':
+        return FeatherIcons.bookOpen;
+      case 'bank':
+        return FeatherIcons.dollarSign;
+      case 'car':
+        return FeatherIcons.truck;
+      case 'music-note':
+        return FeatherIcons.music;
+      case 'handshake':
+        return FeatherIcons.users;
+      default:
+        return FeatherIcons.briefcase;
     }
   }
 
@@ -219,18 +338,23 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Color(0xFF333333), width: 1)),
+                border: Border(
+                    bottom: BorderSide(color: Color(0xFF333333), width: 1)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     'Elige un Color',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(FeatherIcons.x, size: 24, color: Colors.white),
+                    child: const Icon(FeatherIcons.x,
+                        size: 24, color: Colors.white),
                   ),
                 ],
               ),
@@ -254,9 +378,13 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: Color(int.parse(color.substring(1, 7), radix: 16) + 0xFF000000),
+                        color: Color(
+                            int.parse(color.substring(1, 7), radix: 16) +
+                                0xFF000000),
                         shape: BoxShape.circle,
-                        border: isSelected ? Border.all(color: Colors.white, width: 3) : null,
+                        border: isSelected
+                            ? Border.all(color: Colors.white, width: 3)
+                            : null,
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.22),
@@ -266,7 +394,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                         ],
                       ),
                       child: isSelected
-                          ? const Icon(FeatherIcons.check, color: Colors.white, size: 20)
+                          ? const Icon(FeatherIcons.check,
+                              color: Colors.white, size: 20)
                           : null,
                     ),
                   );
@@ -302,18 +431,23 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Color(0xFF333333), width: 1)),
+                border: Border(
+                    bottom: BorderSide(color: Color(0xFF333333), width: 1)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     'Tipo de Negocio',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(FeatherIcons.x, size: 24, color: Colors.white),
+                    child: const Icon(FeatherIcons.x,
+                        size: 24, color: Colors.white),
                   ),
                 ],
               ),
@@ -345,7 +479,9 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                         color: const Color(0xFF1A1B2E),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF51cf66) : Colors.transparent,
+                          color: isSelected
+                              ? const Color(0xFF51cf66)
+                              : Colors.transparent,
                           width: 2,
                         ),
                       ),
@@ -356,8 +492,11 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                             width: 48,
                             height: 48,
                             decoration: BoxDecoration(
-                              color: isSelected 
-                                  ? Color(int.parse(selectedColor.substring(1, 7), radix: 16) + 0xFF000000)
+                              color: isSelected
+                                  ? Color(int.parse(
+                                          selectedColor.substring(1, 7),
+                                          radix: 16) +
+                                      0xFF000000)
                                   : const Color(0xFF444444),
                               borderRadius: BorderRadius.circular(24),
                             ),
@@ -373,7 +512,9 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: isSelected ? const Color(0xFF51cf66) : const Color(0xFFB6A7FF),
+                              color: isSelected
+                                  ? const Color(0xFF51cf66)
+                                  : const Color(0xFFB6A7FF),
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -414,7 +555,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                           color: const Color(0xFF51cf66).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: const Icon(FeatherIcons.briefcase, color: Color(0xFF51cf66), size: 24),
+                        child: const Icon(FeatherIcons.briefcase,
+                            color: Color(0xFF51cf66), size: 24),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -454,7 +596,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                             borderRadius: BorderRadius.circular(22),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF51cf66).withOpacity(0.25),
+                                color:
+                                    const Color(0xFF51cf66).withOpacity(0.25),
                                 offset: const Offset(0, 2),
                                 blurRadius: 3.84,
                                 spreadRadius: 0,
@@ -462,7 +605,9 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                             ],
                           ),
                           child: Icon(
-                            isAddingBusiness ? FeatherIcons.x : FeatherIcons.plus,
+                            isAddingBusiness
+                                ? FeatherIcons.x
+                                : FeatherIcons.plus,
                             size: 20,
                             color: Colors.white,
                           ),
@@ -499,7 +644,9 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              editingBusiness != null ? 'Editar Negocio' : 'Nuevo Negocio',
+                              editingBusiness != null
+                                  ? 'Editar Negocio'
+                                  : 'Nuevo Negocio',
                               style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -526,14 +673,17 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                   decoration: BoxDecoration(
                                     color: const Color(0xFF1A1B2E),
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: const Color(0xFF333333)),
+                                    border: Border.all(
+                                        color: const Color(0xFF333333)),
                                   ),
                                   child: TextField(
                                     controller: nameController,
-                                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 16),
                                     decoration: const InputDecoration(
                                       hintText: 'Ingresa el nombre...',
-                                      hintStyle: TextStyle(color: Color(0xFF666666)),
+                                      hintStyle:
+                                          TextStyle(color: Color(0xFF666666)),
                                       border: InputBorder.none,
                                       contentPadding: EdgeInsets.all(16),
                                     ),
@@ -560,15 +710,18 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                   decoration: BoxDecoration(
                                     color: const Color(0xFF1A1B2E),
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: const Color(0xFF333333)),
+                                    border: Border.all(
+                                        color: const Color(0xFF333333)),
                                   ),
                                   child: TextField(
                                     controller: descriptionController,
-                                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 16),
                                     maxLines: 3,
                                     decoration: const InputDecoration(
                                       hintText: 'Describe tu negocio...',
-                                      hintStyle: TextStyle(color: Color(0xFF666666)),
+                                      hintStyle:
+                                          TextStyle(color: Color(0xFF666666)),
                                       border: InputBorder.none,
                                       contentPadding: EdgeInsets.all(16),
                                     ),
@@ -598,7 +751,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF1A1B2E),
                                       borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: const Color(0xFF333333)),
+                                      border: Border.all(
+                                          color: const Color(0xFF333333)),
                                     ),
                                     child: Row(
                                       children: [
@@ -606,11 +760,17 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                           width: 32,
                                           height: 32,
                                           decoration: BoxDecoration(
-                                            color: Color(int.parse(selectedColor.substring(1, 7), radix: 16) + 0xFF000000),
-                                            borderRadius: BorderRadius.circular(16),
+                                            color: Color(int.parse(
+                                                    selectedColor.substring(
+                                                        1, 7),
+                                                    radix: 16) +
+                                                0xFF000000),
+                                            borderRadius:
+                                                BorderRadius.circular(16),
                                           ),
                                           child: Icon(
-                                            getBusinessIconData(selectedTypeData['icon']),
+                                            getBusinessIconData(
+                                                selectedTypeData['icon']),
                                             color: Colors.white,
                                             size: 18,
                                           ),
@@ -619,10 +779,13 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                         Expanded(
                                           child: Text(
                                             selectedTypeData['label'],
-                                            style: const TextStyle(color: Colors.white, fontSize: 16),
+                                            style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 16),
                                           ),
                                         ),
-                                        const Icon(FeatherIcons.chevronDown, color: Color(0xFF666666), size: 20),
+                                        const Icon(FeatherIcons.chevronDown,
+                                            color: Color(0xFF666666), size: 20),
                                       ],
                                     ),
                                   ),
@@ -651,7 +814,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF1A1B2E),
                                       borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: const Color(0xFF333333)),
+                                      border: Border.all(
+                                          color: const Color(0xFF333333)),
                                     ),
                                     child: Row(
                                       children: [
@@ -659,24 +823,144 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                           width: 24,
                                           height: 24,
                                           decoration: BoxDecoration(
-                                            color: Color(int.parse(selectedColor.substring(1, 7), radix: 16) + 0xFF000000),
-                                            borderRadius: BorderRadius.circular(12),
+                                            color: Color(int.parse(
+                                                    selectedColor.substring(
+                                                        1, 7),
+                                                    radix: 16) +
+                                                0xFF000000),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
                                           ),
                                         ),
                                         const SizedBox(width: 12),
                                         const Expanded(
                                           child: Text(
                                             'Color del negocio',
-                                            style: TextStyle(color: Colors.white, fontSize: 16),
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 16),
                                           ),
                                         ),
-                                        const Icon(FeatherIcons.chevronDown, color: Color(0xFF666666), size: 20),
+                                        const Icon(FeatherIcons.chevronDown,
+                                            color: Color(0xFF666666), size: 20),
                                       ],
                                     ),
                                   ),
                                 ),
                               ],
                             ),
+
+                            // Solo mostrar inversión inicial para nuevos negocios
+                            if (editingBusiness == null) ...[
+                              const SizedBox(height: 20),
+
+                              // Checkbox para usar fondos disponibles
+                              Row(
+                                children: [
+                                  Checkbox(
+                                    value: useAvailableFunds,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        useAvailableFunds = value ?? false;
+                                        if (!useAvailableFunds) {
+                                          initialInvestmentController.clear();
+                                        }
+                                      });
+                                    },
+                                    activeColor: const Color(0xFF51cf66),
+                                    checkColor: Colors.white,
+                                  ),
+                                  const Expanded(
+                                    child: Text(
+                                      'Usar dinero del total generado como inversión inicial',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              // Campo de inversión inicial (solo si está habilitado)
+                              if (useAvailableFunds) ...[
+                                const SizedBox(height: 12),
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF1A1B2E)
+                                        .withOpacity(0.7),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                        color: const Color(0xFF51cf66)
+                                            .withOpacity(0.3)),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          const Text(
+                                            'Total disponible:',
+                                            style: TextStyle(
+                                              color: Color(0xFFB6A7FF),
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                          Text(
+                                            formatCurrency(
+                                                _calculateTotalAvailable()),
+                                            style: const TextStyle(
+                                              color: Color(0xFF51cf66),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      TextField(
+                                        controller: initialInvestmentController,
+                                        keyboardType: const TextInputType
+                                            .numberWithOptions(decimal: true),
+                                        style: const TextStyle(
+                                            color: Colors.white, fontSize: 16),
+                                        decoration: const InputDecoration(
+                                          hintText:
+                                              'Monto de inversión inicial',
+                                          hintStyle: TextStyle(
+                                              color: Color(0xFF666666)),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.all(
+                                                Radius.circular(8)),
+                                            borderSide: BorderSide(
+                                                color: Color(0xFF333333)),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.all(
+                                                Radius.circular(8)),
+                                            borderSide: BorderSide(
+                                                color: Color(0xFF333333)),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.all(
+                                                Radius.circular(8)),
+                                            borderSide: BorderSide(
+                                                color: Color(0xFF51cf66)),
+                                          ),
+                                          contentPadding: EdgeInsets.all(12),
+                                          filled: true,
+                                          fillColor: Color(0xFF232140),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
 
                             const SizedBox(height: 32),
 
@@ -691,7 +975,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFF666666),
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                         child: const Center(
                                           child: Text(
@@ -711,18 +996,24 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                 Expanded(
                                   flex: editingBusiness != null ? 2 : 1,
                                   child: GestureDetector(
-                                    onTap: nameController.text.trim().isNotEmpty ? handleAddBusiness : null,
+                                    onTap: nameController.text.trim().isNotEmpty
+                                        ? handleAddBusiness
+                                        : null,
                                     child: Container(
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
-                                        color: nameController.text.trim().isNotEmpty 
-                                            ? const Color(0xFF51cf66) 
+                                        color: nameController.text
+                                                .trim()
+                                                .isNotEmpty
+                                            ? const Color(0xFF51cf66)
                                             : const Color(0xFF444444),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Center(
                                         child: Text(
-                                          editingBusiness != null ? 'Guardar Cambios' : 'Crear Negocio',
+                                          editingBusiness != null
+                                              ? 'Guardar Cambios'
+                                              : 'Crear Negocio',
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontSize: 16,
@@ -747,12 +1038,14 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                         children: [
                           if (businesses.isEmpty && !isAddingBusiness) ...[
                             Container(
-                              padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 40),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 80, horizontal: 40),
                               child: Column(
                                 children: [
                                   Container(
                                     margin: const EdgeInsets.only(bottom: 24),
-                                    child: const Icon(FeatherIcons.briefcase, size: 64, color: Color(0xFF444444)),
+                                    child: const Icon(FeatherIcons.briefcase,
+                                        size: 64, color: Color(0xFF444444)),
                                   ),
                                   const Text(
                                     'No tienes negocios aún',
@@ -781,7 +1074,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                       });
                                     },
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 24, vertical: 12),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF51cf66),
                                         borderRadius: BorderRadius.circular(24),
@@ -789,7 +1083,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                       child: const Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(FeatherIcons.plus, size: 16, color: Colors.white),
+                                          Icon(FeatherIcons.plus,
+                                              size: 16, color: Colors.white),
                                           SizedBox(width: 8),
                                           Text(
                                             'Crear Negocio',
@@ -812,9 +1107,10 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                           ...businesses.map((business) {
                             final typeData = getBusinessType(business.type);
                             final businessColor = Color(int.parse(
-                              (business.color ?? '#51cf66').substring(1, 7), 
-                              radix: 16
-                            ) + 0xFF000000);
+                                    (business.color ?? '#51cf66')
+                                        .substring(1, 7),
+                                    radix: 16) +
+                                0xFF000000);
 
                             return Container(
                               margin: const EdgeInsets.only(bottom: 16),
@@ -823,7 +1119,9 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => BusinessDetailScreen(business: business),
+                                      builder: (context) =>
+                                          BusinessDetailScreen(
+                                              business: business),
                                     ),
                                   );
                                 },
@@ -845,7 +1143,8 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                     children: [
                                       // Business header
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
@@ -854,23 +1153,27 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                                 height: 52,
                                                 decoration: BoxDecoration(
                                                   color: businessColor,
-                                                  borderRadius: BorderRadius.circular(26),
+                                                  borderRadius:
+                                                      BorderRadius.circular(26),
                                                 ),
                                                 child: Icon(
-                                                  getBusinessIconData(typeData['icon']),
+                                                  getBusinessIconData(
+                                                      typeData['icon']),
                                                   color: Colors.white,
                                                   size: 24,
                                                 ),
                                               ),
                                               const SizedBox(width: 16),
                                               Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
                                                     business.name,
                                                     style: const TextStyle(
                                                       fontSize: 18,
-                                                      fontWeight: FontWeight.bold,
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                       color: Colors.white,
                                                     ),
                                                   ),
@@ -880,10 +1183,13 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                                     style: const TextStyle(
                                                       fontSize: 14,
                                                       color: Color(0xFF51cf66),
-                                                      fontWeight: FontWeight.w600,
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                     ),
                                                   ),
-                                                  if (business.description?.isNotEmpty == true) ...[
+                                                  if (business.description
+                                                          ?.isNotEmpty ==
+                                                      true) ...[
                                                     const SizedBox(height: 6),
                                                     SizedBox(
                                                       width: 150,
@@ -891,11 +1197,13 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                                         business.description!,
                                                         style: const TextStyle(
                                                           fontSize: 14,
-                                                          color: Color(0xFFB6A7FF),
+                                                          color:
+                                                              Color(0xFFB6A7FF),
                                                           height: 1.4,
                                                         ),
                                                         maxLines: 2,
-                                                        overflow: TextOverflow.ellipsis,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
                                                       ),
                                                     ),
                                                   ],
@@ -907,28 +1215,44 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                           Row(
                                             children: [
                                               GestureDetector(
-                                                onTap: () => editBusiness(business),
+                                                onTap: () =>
+                                                    editBusiness(business),
                                                 child: Container(
                                                   width: 40,
                                                   height: 40,
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0xFF51cf66).withOpacity(0.1),
-                                                    borderRadius: BorderRadius.circular(20),
+                                                    color:
+                                                        const Color(0xFF51cf66)
+                                                            .withOpacity(0.1),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            20),
                                                   ),
-                                                  child: const Icon(FeatherIcons.edit2, color: Color(0xFF51cf66), size: 16),
+                                                  child: const Icon(
+                                                      FeatherIcons.edit2,
+                                                      color: Color(0xFF51cf66),
+                                                      size: 16),
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
                                               GestureDetector(
-                                                onTap: () => deleteBusiness(business),
+                                                onTap: () =>
+                                                    deleteBusiness(business),
                                                 child: Container(
                                                   width: 40,
                                                   height: 40,
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0xFFff6b6b).withOpacity(0.1),
-                                                    borderRadius: BorderRadius.circular(20),
+                                                    color:
+                                                        const Color(0xFFff6b6b)
+                                                            .withOpacity(0.1),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            20),
                                                   ),
-                                                  child: const Icon(FeatherIcons.trash2, color: Color(0xFFff6b6b), size: 16),
+                                                  child: const Icon(
+                                                      FeatherIcons.trash2,
+                                                      color: Color(0xFFff6b6b),
+                                                      size: 16),
                                                 ),
                                               ),
                                             ],
@@ -940,19 +1264,30 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                       const SizedBox(height: 16),
                                       Container(
                                         decoration: const BoxDecoration(
-                                          border: Border(top: BorderSide(color: Color(0xFF333333), width: 1)),
+                                          border: Border(
+                                              top: BorderSide(
+                                                  color: Color(0xFF333333),
+                                                  width: 1)),
                                         ),
                                         padding: const EdgeInsets.only(top: 16),
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Row(
                                               children: [
-                                                const Icon(FeatherIcons.calendar, size: 12, color: Color(0xFF666666)),
+                                                const Icon(
+                                                    FeatherIcons.calendar,
+                                                    size: 12,
+                                                    color: Color(0xFF666666)),
                                                 const SizedBox(width: 6),
                                                 Text(
-                                                  business.createdAt != null 
-                                                      ? DateTime.parse(business.createdAt!).toLocal().toString().split(' ')[0]
+                                                  business.createdAt != null
+                                                      ? DateTime.parse(business
+                                                              .createdAt!)
+                                                          .toLocal()
+                                                          .toString()
+                                                          .split(' ')[0]
                                                       : 'N/A',
                                                   style: const TextStyle(
                                                     fontSize: 12,
@@ -967,8 +1302,11 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                                                   width: 8,
                                                   height: 8,
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0xFF51cf66),
-                                                    borderRadius: BorderRadius.circular(4),
+                                                    color:
+                                                        const Color(0xFF51cf66),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4),
                                                   ),
                                                 ),
                                                 const SizedBox(width: 6),

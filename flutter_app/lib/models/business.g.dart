@@ -23,13 +23,16 @@ class BusinessAdapter extends TypeAdapter<Business> {
       type: fields[3] as String?,
       color: fields[4] as String?,
       createdAt: fields[5] as String?,
+      status: fields[6] as String?,
+      startDate: fields[7] as String?,
+      endDate: fields[8] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Business obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -41,7 +44,13 @@ class BusinessAdapter extends TypeAdapter<Business> {
       ..writeByte(4)
       ..write(obj.color)
       ..writeByte(5)
-      ..write(obj.createdAt);
+      ..write(obj.createdAt)
+      ..writeByte(6)
+      ..write(obj.status)
+      ..writeByte(7)
+      ..write(obj.startDate)
+      ..writeByte(8)
+      ..write(obj.endDate);
   }
 
   @override

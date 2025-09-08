@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/goal.dart';
 import '../models/business.dart';
+import '../models/transaction.dart';
 import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import 'package:intl/intl.dart';
 
@@ -15,6 +16,7 @@ class GoalsScreen extends StatefulWidget {
 class _GoalsScreenState extends State<GoalsScreen> {
   Box<Goal>? goalBox;
   Box<Business>? businessBox;
+  Box<Transaction>? transactionBox;
   bool isAddingGoal = false;
   Goal? editingGoal;
 
@@ -41,12 +43,79 @@ class _GoalsScreenState extends State<GoalsScreen> {
   }
 
   String formatCurrency(num amount) {
-    return NumberFormat.currency(locale: 'es_ES', symbol: '\$', decimalDigits: 0).format(amount);
+    return NumberFormat.currency(
+            locale: 'es_ES', symbol: '\$', decimalDigits: 0)
+        .format(amount);
+  }
+
+  // Calcular total generado global (considerando transferencias)
+  double getTotalGenerated() {
+    if (transactionBox == null) return 0.0;
+
+    // Sumar todos los ingresos
+    double income = transactionBox!.values
+        .where((transaction) => transaction.type == 'income')
+        .fold(0.0, (sum, transaction) => sum + transaction.amount);
+
+    // Restar las transferencias usadas (fondos ya utilizados)
+    double transfers = transactionBox!.values
+        .where((transaction) =>
+            transaction.businessId == 'GLOBAL_TRANSFER' &&
+            transaction.type == 'expense')
+        .fold(0.0, (sum, transaction) => sum + transaction.amount);
+
+    return income - transfers;
+  }
+
+  // Calcular dinero disponible real de un negocio específico (ingresos - gastos - transferencias)
+  double getBusinessAvailableMoney(String businessId) {
+    if (transactionBox == null) return 0.0;
+
+    // Sumar todos los ingresos del negocio
+    double income = transactionBox!.values
+        .where((transaction) =>
+            transaction.type == 'income' &&
+            transaction.businessId == businessId)
+        .fold(0.0, (sum, transaction) => sum + transaction.amount);
+
+    // Restar todos los gastos del negocio
+    double expenses = transactionBox!.values
+        .where((transaction) =>
+            transaction.type == 'expense' &&
+            transaction.businessId == businessId)
+        .fold(0.0, (sum, transaction) => sum + transaction.amount);
+
+    // Restar las reducciones de ingresos (cuando se usa capital de este negocio)
+    double incomeReductions = transactionBox!.values
+        .where((transaction) =>
+            transaction.type == 'income_reduction' &&
+            transaction.businessId == businessId)
+        .fold(0.0, (sum, transaction) => sum + transaction.amount);
+
+    return income - expenses - incomeReductions;
+  }
+
+  // Calcular el progreso de una meta basado en el total generado actual
+  double calculateGoalProgress(Goal goal) {
+    if (goal.targetAmount <= 0) {
+      return 0.0;
+    }
+
+    // Todas las metas usan el total generado actual (que ya considera transferencias)
+    double totalAvailable = getTotalGenerated();
+    double progressPercentage = (totalAvailable / goal.targetAmount) * 100;
+    return progressPercentage.clamp(0.0, 100.0);
+  }
+
+  // Calcular el dinero total disponible para una meta
+  double calculateGoalAvailableMoney(Goal goal) {
+    // Todas las metas usan el total generado actual
+    return getTotalGenerated();
   }
 
   void handleAddGoal() {
-    if (nameController.text.trim().isEmpty || 
-        targetAmountController.text.trim().isEmpty || 
+    if (nameController.text.trim().isEmpty ||
+        targetAmountController.text.trim().isEmpty ||
         selectedBusinesses.isEmpty) return;
 
     final newGoal = Goal(
@@ -54,7 +123,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
       description: descriptionController.text.trim(),
       targetAmount: double.tryParse(targetAmountController.text) ?? 0,
       deadline: deadlineController.text.trim(),
-      businesses: selectedBusinesses.map((b) => BusinessGoal(businessId: b.id, percentage: 100 / selectedBusinesses.length)).toList(),
+      businesses: selectedBusinesses
+          .map((b) => BusinessGoal(
+              businessId: b.id, percentage: 100 / selectedBusinesses.length))
+          .toList(),
       progress: editingGoal?.progress ?? 0,
     );
 
@@ -92,17 +164,17 @@ class _GoalsScreenState extends State<GoalsScreen> {
       descriptionController.text = goal.description ?? '';
       targetAmountController.text = goal.targetAmount.toString();
       deadlineController.text = goal.deadline ?? '';
-      
+
       // Reconstruct selected businesses from business IDs
       final businesses = businessBox?.values.toList() ?? [];
-      if (goal.businesses != null && goal.businesses!.isNotEmpty && goal.businesses!.first is BusinessGoal) {
-        selectedBusinesses = businesses.where((b) => goal.businesses!.any((bg) => bg.businessId == b.id)).toList();
-      } else if (goal.businesses != null && goal.businesses!.isNotEmpty && goal.businesses!.first is String) {
-        selectedBusinesses = businesses.where((b) => goal.businesses!.contains(b.id)).toList();
+      if (goal.businesses != null && goal.businesses!.isNotEmpty) {
+        selectedBusinesses = businesses
+            .where((b) => goal.businesses!.any((bg) => bg.businessId == b.id))
+            .toList();
       } else {
         selectedBusinesses.clear();
       }
-      
+
       isAddingGoal = true;
     });
   }
@@ -112,13 +184,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
       (key) => goalBox?.get(key)?.title == goal.title,
       orElse: () => null,
     );
-    
+
     if (goalKey != null) {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
           backgroundColor: const Color(0xFF232140),
-          title: const Text('Eliminar Meta', style: TextStyle(color: Colors.white)),
+          title: const Text('Eliminar Meta',
+              style: TextStyle(color: Colors.white)),
           content: Text(
             '¿Estás seguro de que quieres eliminar la meta "${goal.title}"?',
             style: const TextStyle(color: Color(0xFFB6A7FF)),
@@ -126,7 +199,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar', style: TextStyle(color: Color(0xFFB6A7FF))),
+              child: const Text('Cancelar',
+                  style: TextStyle(color: Color(0xFFB6A7FF))),
             ),
             TextButton(
               onPressed: () {
@@ -134,7 +208,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 Navigator.pop(context);
                 setState(() {});
               },
-              child: const Text('Eliminar', style: TextStyle(color: Color(0xFFff6b6b))),
+              child: const Text('Eliminar',
+                  style: TextStyle(color: Color(0xFFff6b6b))),
             ),
           ],
         ),
@@ -145,6 +220,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
   void _initializeBoxes() async {
     goalBox = Hive.box<Goal>('goals');
     businessBox = Hive.box<Business>('businesses');
+    transactionBox = Hive.box<Transaction>('transactions');
     setState(() {});
   }
 
@@ -230,7 +306,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  editingGoal != null ? 'Editar Meta' : 'Nueva Meta',
+                                  editingGoal != null
+                                      ? 'Editar Meta'
+                                      : 'Nueva Meta',
                                   style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
@@ -245,11 +323,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                   style: const TextStyle(color: Colors.white),
                                   decoration: const InputDecoration(
                                     labelText: 'Nombre de la meta',
-                                    labelStyle: TextStyle(color: Color(0xFFB6A7FF)),
+                                    labelStyle:
+                                        TextStyle(color: Color(0xFFB6A7FF)),
                                     filled: true,
                                     fillColor: Color(0xFF1A1B2E),
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(12)),
                                       borderSide: BorderSide.none,
                                     ),
                                   ),
@@ -263,11 +343,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                   maxLines: 3,
                                   decoration: const InputDecoration(
                                     labelText: 'Descripción (opcional)',
-                                    labelStyle: TextStyle(color: Color(0xFFB6A7FF)),
+                                    labelStyle:
+                                        TextStyle(color: Color(0xFFB6A7FF)),
                                     filled: true,
                                     fillColor: Color(0xFF1A1B2E),
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(12)),
                                       borderSide: BorderSide.none,
                                     ),
                                   ),
@@ -281,11 +363,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                   keyboardType: TextInputType.number,
                                   decoration: const InputDecoration(
                                     labelText: 'Monto objetivo',
-                                    labelStyle: TextStyle(color: Color(0xFFB6A7FF)),
+                                    labelStyle:
+                                        TextStyle(color: Color(0xFFB6A7FF)),
                                     filled: true,
                                     fillColor: Color(0xFF1A1B2E),
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(12)),
                                       borderSide: BorderSide.none,
                                     ),
                                   ),
@@ -298,11 +382,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                   style: const TextStyle(color: Colors.white),
                                   decoration: const InputDecoration(
                                     labelText: 'Fecha límite (opcional)',
-                                    labelStyle: TextStyle(color: Color(0xFFB6A7FF)),
+                                    labelStyle:
+                                        TextStyle(color: Color(0xFFB6A7FF)),
                                     filled: true,
                                     fillColor: Color(0xFF1A1B2E),
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(12)),
                                       borderSide: BorderSide.none,
                                     ),
                                   ),
@@ -330,17 +416,23 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                       Wrap(
                                         spacing: 8,
                                         runSpacing: 8,
-                                        children: selectedBusinesses.map((business) {
+                                        children:
+                                            selectedBusinesses.map((business) {
                                           return Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 12, vertical: 8),
                                             decoration: BoxDecoration(
                                               color: const Color(0xFF51cf66),
-                                              borderRadius: BorderRadius.circular(20),
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                const Icon(FeatherIcons.briefcase, size: 16, color: Colors.white),
+                                                const Icon(
+                                                    FeatherIcons.briefcase,
+                                                    size: 16,
+                                                    color: Colors.white),
                                                 const SizedBox(width: 6),
                                                 Text(
                                                   business.name,
@@ -352,8 +444,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                                 ),
                                                 const SizedBox(width: 6),
                                                 GestureDetector(
-                                                  onTap: () => toggleBusinessSelection(business),
-                                                  child: const Icon(FeatherIcons.x, size: 16, color: Colors.white),
+                                                  onTap: () =>
+                                                      toggleBusinessSelection(
+                                                          business),
+                                                  child: const Icon(
+                                                      FeatherIcons.x,
+                                                      size: 16,
+                                                      color: Colors.white),
                                                 ),
                                               ],
                                             ),
@@ -365,21 +462,35 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                                     // Lista de todos los negocios
                                     Container(
-                                      constraints: const BoxConstraints(maxHeight: 200),
+                                      constraints:
+                                          const BoxConstraints(maxHeight: 200),
                                       child: SingleChildScrollView(
                                         child: Column(
                                           children: businesses.map((business) {
-                                            final isSelected = selectedBusinesses.any((b) => b.name == business.name);
+                                            final isSelected =
+                                                selectedBusinesses.any((b) =>
+                                                    b.name == business.name);
                                             return GestureDetector(
-                                              onTap: () => toggleBusinessSelection(business),
+                                              onTap: () =>
+                                                  toggleBusinessSelection(
+                                                      business),
                                               child: Container(
-                                                padding: const EdgeInsets.all(12),
-                                                margin: const EdgeInsets.only(bottom: 8),
+                                                padding:
+                                                    const EdgeInsets.all(12),
+                                                margin: const EdgeInsets.only(
+                                                    bottom: 8),
                                                 decoration: BoxDecoration(
-                                                  color: isSelected ? const Color(0xFF51cf66).withOpacity(0.2) : const Color(0xFF1A1B2E),
-                                                  borderRadius: BorderRadius.circular(12),
+                                                  color: isSelected
+                                                      ? const Color(0xFF51cf66)
+                                                          .withOpacity(0.2)
+                                                      : const Color(0xFF1A1B2E),
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
                                                   border: Border.all(
-                                                    color: isSelected ? const Color(0xFF51cf66) : Colors.transparent,
+                                                    color: isSelected
+                                                        ? const Color(
+                                                            0xFF51cf66)
+                                                        : Colors.transparent,
                                                     width: 2,
                                                   ),
                                                 ),
@@ -389,40 +500,73 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                                       width: 40,
                                                       height: 40,
                                                       decoration: BoxDecoration(
-                                                        color: Color(int.parse(business.color?.substring(1, 7) ?? '51cf66', radix: 16) + 0xFF000000),
-                                                        borderRadius: BorderRadius.circular(20),
+                                                        color: Color(int.parse(
+                                                                business.color
+                                                                        ?.substring(
+                                                                            1,
+                                                                            7) ??
+                                                                    '51cf66',
+                                                                radix: 16) +
+                                                            0xFF000000),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(20),
                                                       ),
-                                                      child: const Icon(FeatherIcons.briefcase, color: Colors.white, size: 20),
+                                                      child: const Icon(
+                                                          FeatherIcons
+                                                              .briefcase,
+                                                          color: Colors.white,
+                                                          size: 20),
                                                     ),
                                                     const SizedBox(width: 12),
                                                     Expanded(
                                                       child: Column(
-                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
                                                         children: [
                                                           Text(
                                                             business.name,
-                                                            style: const TextStyle(
+                                                            style:
+                                                                const TextStyle(
                                                               fontSize: 16,
-                                                              fontWeight: FontWeight.w600,
-                                                              color: Colors.white,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                              color:
+                                                                  Colors.white,
                                                             ),
                                                           ),
-                                                          if (business.description?.isNotEmpty == true)
+                                                          if (business
+                                                                  .description
+                                                                  ?.isNotEmpty ==
+                                                              true)
                                                             Text(
-                                                              business.description!,
-                                                              style: const TextStyle(
+                                                              business
+                                                                  .description!,
+                                                              style:
+                                                                  const TextStyle(
                                                                 fontSize: 14,
-                                                                color: Color(0xFFcccccc),
+                                                                color: Color(
+                                                                    0xFFcccccc),
                                                               ),
                                                               maxLines: 1,
-                                                              overflow: TextOverflow.ellipsis,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
                                                             ),
                                                         ],
                                                       ),
                                                     ),
                                                     Icon(
-                                                      isSelected ? FeatherIcons.check : FeatherIcons.plus,
-                                                      color: isSelected ? const Color(0xFF51cf66) : const Color(0xFF666666),
+                                                      isSelected
+                                                          ? FeatherIcons.check
+                                                          : FeatherIcons.plus,
+                                                      color: isSelected
+                                                          ? const Color(
+                                                              0xFF51cf66)
+                                                          : const Color(
+                                                              0xFF666666),
                                                       size: 20,
                                                     ),
                                                   ],
@@ -443,13 +587,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                   onTap: handleAddGoal,
                                   child: Container(
                                     width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 16),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF51cf66),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
-                                      editingGoal != null ? 'Actualizar Meta' : 'Crear Meta',
+                                      editingGoal != null
+                                          ? 'Actualizar Meta'
+                                          : 'Crear Meta',
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         fontSize: 16,
@@ -474,7 +621,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               padding: const EdgeInsets.all(40),
                               child: const Column(
                                 children: [
-                                  Icon(FeatherIcons.target, size: 64, color: Color(0xFF444444)),
+                                  Icon(FeatherIcons.target,
+                                      size: 64, color: Color(0xFF444444)),
                                   SizedBox(height: 20),
                                   Text(
                                     'No tienes metas aún',
@@ -498,9 +646,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           ] else ...[
                             // Lista de metas
                             ...goals.map((goal) {
-                              final progress = (goal.progress ?? 0).clamp(0, 100);
+                              final progress = calculateGoalProgress(goal);
+                              final availableMoney =
+                                  calculateGoalAvailableMoney(goal);
                               return Container(
-                                margin: const EdgeInsets.only(left: 20, right: 20, bottom: 16),
+                                margin: const EdgeInsets.only(
+                                    left: 20, right: 20, bottom: 16),
                                 padding: const EdgeInsets.all(20),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF232140),
@@ -519,11 +670,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                   children: [
                                     // Goal header
                                     Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text(
                                                 goal.title,
@@ -533,7 +686,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                                   color: Colors.white,
                                                 ),
                                               ),
-                                              if (goal.description?.isNotEmpty == true) ...[
+                                              if (goal.description
+                                                      ?.isNotEmpty ==
+                                                  true) ...[
                                                 const SizedBox(height: 4),
                                                 Text(
                                                   goal.description!,
@@ -554,14 +709,18 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                               onTap: () => startEditGoal(goal),
                                               child: const Padding(
                                                 padding: EdgeInsets.all(8),
-                                                child: Icon(FeatherIcons.edit, size: 18, color: Color(0xFF51cf66)),
+                                                child: Icon(FeatherIcons.edit,
+                                                    size: 18,
+                                                    color: Color(0xFF51cf66)),
                                               ),
                                             ),
                                             GestureDetector(
                                               onTap: () => deleteGoal(goal),
                                               child: const Padding(
                                                 padding: EdgeInsets.all(8),
-                                                child: Icon(FeatherIcons.trash2, size: 18, color: Color(0xFFff6b6b)),
+                                                child: Icon(FeatherIcons.trash2,
+                                                    size: 18,
+                                                    color: Color(0xFFff6b6b)),
                                               ),
                                             ),
                                           ],
@@ -573,17 +732,33 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                                     // Goal meta info
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          'Objetivo: ${formatCurrency(goal.targetAmount)}',
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
-                                            color: Color(0xFF51cf66),
-                                          ),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              'Disponible: ${formatCurrency(availableMoney)}',
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF4ECDC4),
+                                              ),
+                                            ),
+                                            Text(
+                                              'Objetivo: ${formatCurrency(goal.targetAmount)}',
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF51cf66),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        if (goal.deadline?.isNotEmpty == true) ...[
+                                        if (goal.deadline?.isNotEmpty ==
+                                            true) ...[
                                           const SizedBox(height: 4),
                                           Text(
                                             'Fecha límite: ${goal.deadline}',
@@ -600,7 +775,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                                     // Progress section
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         const Text(
                                           'Progreso',
@@ -614,7 +790,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                           height: 8,
                                           decoration: BoxDecoration(
                                             color: const Color(0xFF1A1B2E),
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius:
+                                                BorderRadius.circular(4),
                                           ),
                                           child: FractionallySizedBox(
                                             alignment: Alignment.centerLeft,
@@ -622,7 +799,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                             child: Container(
                                               decoration: BoxDecoration(
                                                 color: const Color(0xFF51cf66),
-                                                borderRadius: BorderRadius.circular(4),
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
                                               ),
                                             ),
                                           ),
@@ -631,7 +809,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         Align(
                                           alignment: Alignment.centerRight,
                                           child: Text(
-                                            '$progress%',
+                                            '${progress.toStringAsFixed(1)}%',
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: Color(0xFF666666),
@@ -642,15 +820,20 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     ),
 
                                     // Associated businesses
-                                    if (goal.businesses?.isNotEmpty == true) ...[
+                                    if (goal.businesses?.isNotEmpty ==
+                                        true) ...[
                                       const SizedBox(height: 16),
                                       Container(
                                         decoration: const BoxDecoration(
-                                          border: Border(top: BorderSide(color: Color(0xFF333333), width: 1)),
+                                          border: Border(
+                                              top: BorderSide(
+                                                  color: Color(0xFF333333),
+                                                  width: 1)),
                                         ),
                                         padding: const EdgeInsets.only(top: 16),
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             const Text(
                                               'Negocios asociados:',
@@ -663,29 +846,48 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                             Wrap(
                                               spacing: 8,
                                               runSpacing: 8,
-                                              children: (goal.businesses ?? []).map((b) {
+                                              children: (goal.businesses ?? [])
+                                                  .map((b) {
                                                 return Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 6),
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0xFF1A1B2E),
-                                                    borderRadius: BorderRadius.circular(16),
+                                                    color:
+                                                        const Color(0xFF1A1B2E),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            16),
                                                   ),
                                                   child: Row(
-                                                    mainAxisSize: MainAxisSize.min,
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
                                                     children: [
                                                       Container(
                                                         width: 20,
                                                         height: 20,
-                                                        decoration: BoxDecoration(
-                                                          color: const Color(0xFF51cf66),
-                                                          borderRadius: BorderRadius.circular(10),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: const Color(
+                                                              0xFF51cf66),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(10),
                                                         ),
-                                                        child: const Icon(FeatherIcons.briefcase, size: 12, color: Colors.white),
+                                                        child: const Icon(
+                                                            FeatherIcons
+                                                                .briefcase,
+                                                            size: 12,
+                                                            color:
+                                                                Colors.white),
                                                       ),
                                                       const SizedBox(width: 6),
                                                       Text(
-                                                        b is BusinessGoal ? b.businessId : b.toString(),
-                                                        style: const TextStyle(color: Colors.white),
+                                                        b.businessId,
+                                                        style: const TextStyle(
+                                                            color:
+                                                                Colors.white),
                                                       ),
                                                     ],
                                                   ),

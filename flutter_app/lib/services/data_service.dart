@@ -7,7 +7,7 @@ import '../models/transaction.dart';
 class DataService extends ChangeNotifier {
   static DataService? _instance;
   static DataService get instance => _instance ??= DataService._();
-  
+
   DataService._();
 
   Box<Business>? _businessBox;
@@ -34,7 +34,7 @@ class DataService extends ChangeNotifier {
   Future<void> saveBusiness(Business business) async {
     try {
       if (_businessBox == null) await init();
-      
+
       if (business.key != null) {
         // Actualizar negocio existente
         await _businessBox?.put(business.key, business);
@@ -42,7 +42,7 @@ class DataService extends ChangeNotifier {
         // Agregar nuevo negocio
         await _businessBox?.add(business);
       }
-      
+
       // Forzar guardado inmediato
       await _businessBox?.flush();
       notifyListeners();
@@ -59,7 +59,7 @@ class DataService extends ChangeNotifier {
         // Primero eliminar todas las transacciones asociadas al negocio
         final transactionBox = Hive.box<Transaction>('transactions');
         final transactionsToDelete = <int>[];
-        
+
         // Encontrar todas las transacciones de este negocio
         for (int i = 0; i < transactionBox.length; i++) {
           final transaction = transactionBox.getAt(i);
@@ -67,20 +67,21 @@ class DataService extends ChangeNotifier {
             transactionsToDelete.add(i);
           }
         }
-        
+
         // Eliminar transacciones en orden inverso para mantener índices
         for (int index in transactionsToDelete.reversed) {
           await transactionBox.deleteAt(index);
         }
-        
+
         // Luego eliminar el negocio
         await _businessBox?.delete(business.key);
         await _businessBox?.flush();
         await transactionBox.flush();
-        
+
         notifyListeners();
         debugPrint('✅ Business deleted: ${business.name}');
-        debugPrint('✅ ${transactionsToDelete.length} transactions deleted for business: ${business.name}');
+        debugPrint(
+            '✅ ${transactionsToDelete.length} transactions deleted for business: ${business.name}');
       }
     } catch (e) {
       debugPrint('❌ Error deleting business: $e');
@@ -91,13 +92,13 @@ class DataService extends ChangeNotifier {
   Future<void> saveGoal(Goal goal) async {
     try {
       if (_goalBox == null) await init();
-      
+
       if (goal.key != null) {
         await _goalBox?.put(goal.key, goal);
       } else {
         await _goalBox?.add(goal);
       }
-      
+
       await _goalBox?.flush();
       notifyListeners();
       debugPrint('✅ Goal saved: ${goal.title}');
@@ -124,13 +125,13 @@ class DataService extends ChangeNotifier {
   Future<void> saveTransaction(Transaction transaction) async {
     try {
       if (_transactionBox == null) await init();
-      
+
       if (transaction.key != null) {
         await _transactionBox?.put(transaction.key, transaction);
       } else {
         await _transactionBox?.add(transaction);
       }
-      
+
       await _transactionBox?.flush();
       notifyListeners();
       debugPrint('✅ Transaction saved: ${transaction.id}');
@@ -168,7 +169,36 @@ class DataService extends ChangeNotifier {
     }
   }
 
+  // Actualizar estado de negocio y notificar a todos los listeners
+  Future<void> updateBusinessStatus(Business business, String newStatus) async {
+    try {
+      if (_businessBox == null) await init();
+
+      // Update the business object
+      business.status = newStatus;
+
+      // Set timestamps based on status
+      if (newStatus == 'active' && business.startDate == null) {
+        business.startDate = DateTime.now().toIso8601String();
+      } else if (newStatus == 'completed' && business.endDate == null) {
+        business.endDate = DateTime.now().toIso8601String();
+      }
+
+      // Save to Hive
+      await business.save();
+      await _businessBox?.flush();
+
+      // Notify all listeners that data has changed
+      notifyListeners();
+      debugPrint('✅ Business status updated: ${business.name} -> $newStatus');
+    } catch (e) {
+      debugPrint('❌ Error updating business status: $e');
+      rethrow;
+    }
+  }
+
   // Limpiar recursos al cerrar la app
+  @override
   Future<void> dispose() async {
     try {
       await flushAllData();
@@ -176,5 +206,6 @@ class DataService extends ChangeNotifier {
     } catch (e) {
       debugPrint('❌ Error disposing DataService: $e');
     }
+    super.dispose();
   }
 }

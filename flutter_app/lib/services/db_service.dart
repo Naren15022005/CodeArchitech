@@ -24,11 +24,14 @@ class DbService {
       _entries.where((e) => e.businessId == businessId).toList();
   void addEntry(Entry entry) => _entries.add(entry);
 
-  List<Goal> getGoalsForBusiness(String businessId) =>
-      _goals.where((g) => g.businessId == businessId).toList();
+  List<Goal> getGoalsForBusiness(String businessId) => _goals
+      .where(
+          (g) => g.businesses?.any((b) => b.businessId == businessId) ?? false)
+      .toList();
   void addGoal(Goal goal) => _goals.add(goal);
 
-  GoalResult? getGoalResult(String goalId) =>
-      _goalResults.firstWhere((gr) => gr.goalId == goalId, orElse: () => GoalResult(goalId: goalId, progress: 0, completed: false));
+  GoalResult? getGoalResult(String goalId) => _goalResults.firstWhere(
+      (gr) => gr.goalId == goalId,
+      orElse: () => GoalResult(goalId: goalId, progress: 0, completed: false));
   void addGoalResult(GoalResult goalResult) => _goalResults.add(goalResult);
 }

@@ -5,16 +5,28 @@ class MockDbService {
   // Simula negocios guardados
   List<Business> getBusinesses() {
     return [
-      Business(id: '1', name: 'Tienda Don Pepe', type: 'shop', description: 'Tienda de abarrotes', color: '#51cf66', createdAt: '2024-01-10'),
-      Business(id: '2', name: 'Barbería El Corte', type: 'barber', description: 'Barbería moderna', color: '#a29bfe', createdAt: '2023-11-05'),
+      Business(
+          id: '1',
+          name: 'Tienda Don Pepe',
+          type: 'shop',
+          description: 'Tienda de abarrotes',
+          color: '#51cf66',
+          createdAt: '2024-01-10'),
+      Business(
+          id: '2',
+          name: 'Barbería El Corte',
+          type: 'barber',
+          description: 'Barbería moderna',
+          color: '#a29bfe',
+          createdAt: '2023-11-05'),
     ];
   }
 
   // Simula metas guardadas
   List<Goal> getGoals() {
     return [
-      Goal(id: '1', name: 'Meta 1', targetAmount: 1000, progress: 60),
-      Goal(id: '2', name: 'Meta 2', targetAmount: 500, progress: 30),
+      Goal(title: 'Meta 1', targetAmount: 1000, progress: 60),
+      Goal(title: 'Meta 2', targetAmount: 500, progress: 30),
     ];
   }
 

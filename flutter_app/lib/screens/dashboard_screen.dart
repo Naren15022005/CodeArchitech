@@ -7,12 +7,14 @@ import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import 'package:intl/intl.dart';
 import 'business_detail_screen.dart';
 import '../services/data_service.dart';
-import '../utils/database_cleaner.dart';
 import '../utils/snackbar_helper.dart';
+import 'investment_summary_screen.dart';
+import 'generated_summary_screen.dart';
+import 'analytics_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Function(int)? onNavigateToTab;
-  
+
   const DashboardScreen({Key? key, this.onNavigateToTab}) : super(key: key);
 
   @override
@@ -30,6 +32,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
     businessBox = Hive.box<Business>('businesses');
     goalBox = Hive.box<Goal>('goals');
     transactionBox = Hive.box<Transaction>('transactions');
+    // Listen to DataService changes
+    DataService.instance.addListener(_onDataChanged);
+  }
+
+  @override
+  void dispose() {
+    // Remove listener to prevent memory leaks
+    DataService.instance.removeListener(_onDataChanged);
+    super.dispose();
+  }
+
+  void _onDataChanged() {
+    if (mounted) {
+      setState(() {
+        // Refresh the UI when data changes
+        businessBox = Hive.box<Business>('businesses');
+        goalBox = Hive.box<Goal>('goals');
+        transactionBox = Hive.box<Transaction>('transactions');
+      });
+    }
   }
 
   void refreshData() {
@@ -41,36 +63,76 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   String formatCurrency(num amount) {
-    return NumberFormat.currency(locale: 'es_CO', symbol: '\$', decimalDigits: 2).format(amount);
+    return NumberFormat.currency(
+            locale: 'es_CO', symbol: '\$', decimalDigits: 2)
+        .format(amount);
   }
 
   // Calcular total de egresos (dinero invertido) de todos los negocios
   double get totalInvested {
     if (transactionBox == null) return 0.0;
     return transactionBox!.values
-        .where((transaction) => transaction.type == 'expense' && transaction.businessId != 'capital_transfer')
+        .where((transaction) =>
+            transaction.type == 'expense' &&
+            transaction.businessId != 'capital_transfer')
         .fold(0.0, (sum, transaction) => sum + transaction.amount);
   }
 
-  // Calcular total de ingresos (dinero generado) de todos los negocios
+  // Calcular total de ganancias de transacciones de forma dinámica
   double get totalGenerated {
     if (transactionBox == null) return 0.0;
-    return transactionBox!.values
-        .where((transaction) => transaction.type == 'income' && transaction.businessId != 'capital_transfer')
+
+    // Sumar todos los ingresos
+    double income = transactionBox!.values
+        .where((transaction) => transaction.type == 'income')
         .fold(0.0, (sum, transaction) => sum + transaction.amount);
-  }
 
-  // Calcular capital total (ingresos - egresos)
-  double get totalCapital {
-    return totalGenerated - totalInvested;
-  }
+    // Restar las transferencias usadas (fondos ya utilizados)
+    double transfers = transactionBox!.values
+        .where((transaction) =>
+            transaction.businessId == 'GLOBAL_TRANSFER' &&
+            transaction.type == 'expense')
+        .fold(0.0, (sum, transaction) => sum + transaction.amount);
 
-  // Obtener negocios activos
+    return income - transfers; // Ingresos menos transferencias usadas
+  } // Obtener negocios activos
+
   int get activeBusinessCount {
     final businesses = DataService.instance.getAllBusinesses();
-    return businesses.where((business) => 
-      (business.status ?? 'active') == 'active'
-    ).length;
+    return businesses
+        .where((business) => (business.status ?? 'active') == 'active')
+        .length;
+  }
+
+  // Calcular progreso de una meta específica
+  double calculateGoalProgress(Goal goal) {
+    if (goal.targetAmount <= 0) {
+      return 0.0;
+    }
+
+    // Todas las metas usan el total generado actual (que ya considera transferencias)
+    double totalAvailable = totalGenerated;
+    double progressPercentage = (totalAvailable / goal.targetAmount) * 100;
+    return progressPercentage.clamp(0.0, 100.0);
+  }
+
+  // Obtener dinero disponible de un negocio específico
+  double getBusinessAvailableMoney(String businessId) {
+    if (transactionBox == null) return 0.0;
+
+    double income = transactionBox!.values
+        .where((transaction) =>
+            transaction.type == 'income' &&
+            transaction.businessId == businessId)
+        .fold(0.0, (sum, transaction) => sum + transaction.amount);
+
+    double incomeReductions = transactionBox!.values
+        .where((transaction) =>
+            transaction.type == 'income_reduction' &&
+            transaction.businessId == businessId)
+        .fold(0.0, (sum, transaction) => sum + transaction.amount);
+
+    return income - incomeReductions;
   }
 
   @override
@@ -88,7 +150,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               // Header
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -102,28 +165,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           width: 36,
                           height: 36,
                           alignment: Alignment.center,
-                          child: const Text('C', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+                          child: const Text('C',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 20)),
                         ),
                         const SizedBox(width: 10),
-                        const Text('Cosecha', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22)),
+                        const Text('Cosecha',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 22)),
                       ],
                     ),
                     Row(
                       children: [
                         IconButton(
-                          icon: const Icon(FeatherIcons.bell, color: Colors.white),
+                          icon: const Icon(FeatherIcons.bell,
+                              color: Colors.white),
                           onPressed: () {
-                            SnackBarHelper.showInfo(
-                              context,
-                              'Próximamente',
-                              subtitle: 'Sistema de notificaciones en desarrollo'
-                            );
+                            SnackBarHelper.showInfo(context, 'Próximamente',
+                                subtitle:
+                                    'Sistema de notificaciones en desarrollo');
                           },
                         ),
                         const SizedBox(width: 8),
                         CircleAvatar(
                           backgroundColor: Colors.deepPurpleAccent,
-                          child: const Text('JD', style: TextStyle(color: Colors.white)),
+                          child: const Text('JD',
+                              style: TextStyle(color: Colors.white)),
                         ),
                       ],
                     ),
@@ -143,20 +214,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.white.withOpacity(0.12)),
+                          border:
+                              Border.all(color: Colors.white.withOpacity(0.12)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const Text('Capital Total', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
+                            const Text('Total Generado',
+                                style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 1.2)),
+                            const SizedBox(height: 4),
+                            const Text('(Ingresos)',
+                                style: TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500)),
                             const SizedBox(height: 8),
-                            Text(formatCurrency(totalCapital), style: TextStyle(
-                              color: totalCapital >= 0 ? Colors.white : const Color(0xFFff6b6b), 
-                              fontSize: 42, 
-                              fontWeight: FontWeight.bold
-                            )),
+                            Text(formatCurrency(totalGenerated),
+                                style: TextStyle(
+                                    color: totalGenerated >= 0
+                                        ? Colors.white
+                                        : const Color(0xFFff6b6b),
+                                    fontSize: 42,
+                                    fontWeight: FontWeight.bold)),
                             const SizedBox(height: 8),
-                            Text(activeBusinessCount > 0 ? '$activeBusinessCount negocio(s) activo(s)' : 'Sin negocios activos', style: const TextStyle(color: Color(0xFF51cf66), fontSize: 14, fontWeight: FontWeight.w600)),
+                            Text(
+                                activeBusinessCount > 0
+                                    ? '$activeBusinessCount negocio(s) activo(s)'
+                                    : 'Sin negocios activos',
+                                style: const TextStyle(
+                                    color: Color(0xFF51cf66),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ),
@@ -165,57 +257,99 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.06),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withOpacity(0.08)),
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFff6b6b),
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: const Icon(FeatherIcons.dollarSign, color: Colors.white, size: 18),
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const InvestmentSummaryScreen(),
                                 ),
-                                const SizedBox(height: 8),
-                                const Text('Total Invertido', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 4),
-                                Text(formatCurrency(totalInvested), style: const TextStyle(color: Color(0xFFff6b6b), fontSize: 22, fontWeight: FontWeight.bold)),
-                              ],
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.06),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                    color: Colors.white.withOpacity(0.08)),
+                              ),
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFff6b6b),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: const Icon(FeatherIcons.dollarSign,
+                                        color: Colors.white, size: 16),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  const Text('Total Invertido',
+                                      style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600)),
+                                  const SizedBox(height: 2),
+                                  Text(formatCurrency(totalInvested),
+                                      style: const TextStyle(
+                                          color: Color(0xFFff6b6b),
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold)),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 12),
                         Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.06),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withOpacity(0.08)),
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF51cf66),
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: const Icon(FeatherIcons.trendingUp, color: Colors.white, size: 18),
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const GeneratedSummaryScreen(),
                                 ),
-                                const SizedBox(height: 8),
-                                const Text('Total Generado', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 4),
-                                Text(formatCurrency(totalGenerated), style: const TextStyle(color: Color(0xFF51cf66), fontSize: 22, fontWeight: FontWeight.bold)),
-                              ],
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.06),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                    color: Colors.white.withOpacity(0.08)),
+                              ),
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF51cf66),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: const Icon(FeatherIcons.trendingUp,
+                                        color: Colors.white, size: 16),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  const Text('Total Generado',
+                                      style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600)),
+                                  const SizedBox(height: 2),
+                                  Text(formatCurrency(totalGenerated),
+                                      style: const TextStyle(
+                                          color: Color(0xFF51cf66),
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold)),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -226,20 +360,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               // Quick Actions
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _QuickActionButton(icon: FeatherIcons.plus, label: 'Agregar', onTap: () => widget.onNavigateToTab?.call(1)),
-                    _QuickActionButton(icon: FeatherIcons.edit, label: 'Editar', onTap: () => widget.onNavigateToTab?.call(1)),
-                    _QuickActionButton(icon: FeatherIcons.barChart2, label: 'Analytics', onTap: () => widget.onNavigateToTab?.call(2)),
-                    _QuickActionButton(icon: FeatherIcons.settings, label: 'Ajustes', onTap: () {}),
+                    _QuickActionButton(
+                        icon: FeatherIcons.plus,
+                        label: 'Agregar',
+                        onTap: () => widget.onNavigateToTab?.call(1)),
+                    _QuickActionButton(
+                        icon: FeatherIcons.edit,
+                        label: 'Editar',
+                        onTap: () => widget.onNavigateToTab?.call(1)),
+                    _QuickActionButton(
+                        icon: FeatherIcons.barChart2,
+                        label: 'Analytics',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const AnalyticsScreen(),
+                            ),
+                          );
+                        }),
+                    _QuickActionButton(
+                        icon: FeatherIcons.settings,
+                        label: 'Ajustes',
+                        onTap: () {}),
                   ],
                 ),
               ),
               // Mis Negocios
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -248,14 +403,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(FeatherIcons.barChart, color: Color(0xFFB6A7FF), size: 18),
+                            const Icon(FeatherIcons.barChart,
+                                color: Color(0xFFB6A7FF), size: 18),
                             const SizedBox(width: 6),
-                            const Text('Mis Negocios', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                            const Text('Mis Negocios',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold)),
                           ],
                         ),
                         TextButton(
                           onPressed: () => widget.onNavigateToTab?.call(1),
-                          child: const Text('Ver todos', style: TextStyle(color: Color(0xFFB6A7FF), fontWeight: FontWeight.bold)),
+                          child: const Text('Ver todos',
+                              style: TextStyle(
+                                  color: Color(0xFFB6A7FF),
+                                  fontWeight: FontWeight.bold)),
                         ),
                       ],
                     ),
@@ -266,26 +429,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 40),
                             child: Column(
                               children: const [
-                                Icon(FeatherIcons.briefcase, size: 48, color: Color(0xFF444444)),
+                                Icon(FeatherIcons.briefcase,
+                                    size: 48, color: Color(0xFF444444)),
                                 SizedBox(height: 12),
-                                Text('No hay negocios aún', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF666666))),
+                                Text('No hay negocios aún',
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF666666))),
                                 SizedBox(height: 4),
-                                Text('Agrega tu primer negocio para empezar', style: TextStyle(fontSize: 14, color: Color(0xFF444444))),
+                                Text('Agrega tu primer negocio para empezar',
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        color: Color(0xFF444444))),
                               ],
                             ),
                           )
                         : Column(
-                            children: businesses.take(3).map((b) => _BusinessItem(
-                              business: b, 
-                              onUpdate: refreshData,
-                            )).toList(),
+                            children: businesses
+                                .take(3)
+                                .map((b) => _BusinessItem(
+                                      business: b,
+                                      onUpdate: refreshData,
+                                    ))
+                                .toList(),
                           ),
                   ],
                 ),
               ),
               // Metas de Inversión
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -294,14 +469,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(FeatherIcons.target, color: Color(0xFFB6A7FF), size: 18),
+                            const Icon(FeatherIcons.target,
+                                color: Color(0xFFB6A7FF), size: 18),
                             const SizedBox(width: 6),
-                            const Text('Metas de Inversión', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                            const Text('Metas de Inversión',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold)),
                           ],
                         ),
                         TextButton(
                           onPressed: () => widget.onNavigateToTab?.call(2),
-                          child: const Text('Gestionar', style: TextStyle(color: Color(0xFFB6A7FF), fontWeight: FontWeight.bold)),
+                          child: const Text('Gestionar',
+                              style: TextStyle(
+                                  color: Color(0xFFB6A7FF),
+                                  fontWeight: FontWeight.bold)),
                         ),
                       ],
                     ),
@@ -312,14 +495,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 30),
                             child: Column(
                               children: const [
-                                Icon(FeatherIcons.target, size: 32, color: Color(0xFF444444)),
+                                Icon(FeatherIcons.target,
+                                    size: 32, color: Color(0xFF444444)),
                                 SizedBox(height: 8),
-                                Text('No hay metas definidas', style: TextStyle(fontSize: 14, color: Color(0xFF666666))),
+                                Text('No hay metas definidas',
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        color: Color(0xFF666666))),
                               ],
                             ),
                           )
                         : Column(
-                            children: goals.take(2).map((g) => _GoalItem(goal: g)).toList(),
+                            children: goals
+                                .take(2)
+                                .map((g) => _GoalItem(
+                                      goal: g,
+                                      progress: calculateGoalProgress(g),
+                                    ))
+                                .toList(),
                           ),
                   ],
                 ),
@@ -332,19 +525,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _showReinvestmentModal() {
-    if (totalCapital <= 0) {
-      // Si no hay capital disponible, mostrar mensaje informativo
+    if (totalGenerated <= 0) {
+      // Si no hay ingresos generados, mostrar mensaje informativo
       showDialog(
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
             backgroundColor: const Color(0xFF1a1a2e),
-            title: const Text('Sin Capital Disponible', style: TextStyle(color: Colors.white)),
-            content: const Text('No tienes capital disponible para reinvertir en este momento.', style: TextStyle(color: Colors.white70)),
+            title: const Text('Sin Ingresos Generados',
+                style: TextStyle(color: Colors.white)),
+            content: const Text(
+                'No tienes ingresos disponibles para reinvertir en este momento.',
+                style: TextStyle(color: Colors.white70)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Entendido', style: TextStyle(color: Colors.deepPurple)),
+                child: const Text('Entendido',
+                    style: TextStyle(color: Colors.deepPurple)),
               ),
             ],
           );
@@ -358,25 +555,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1a1a2e),
-          title: const Text('Reinvertir Capital', style: TextStyle(color: Colors.white)),
+          title: const Text('Reinvertir Ingresos Generados',
+              style: TextStyle(color: Colors.white)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Capital disponible: ${formatCurrency(totalCapital)}', 
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              Text('Total generado: ${formatCurrency(totalGenerated)}',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              const Text('¿Quieres usar este capital para crear un nuevo negocio?', 
-                style: TextStyle(color: Colors.white70)),
+              const Text(
+                  '¿Quieres usar estos ingresos para crear un nuevo negocio?',
+                  style: TextStyle(color: Colors.white70)),
               const SizedBox(height: 8),
-              const Text('Al confirmar, se creará un nuevo negocio con este capital como inversión inicial.', 
-                style: TextStyle(color: Colors.white54, fontSize: 12)),
+              const Text(
+                  'Al confirmar, estos ingresos se transferirán como inversión inicial del nuevo negocio.',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancelar', style: TextStyle(color: Colors.white70)),
+              child: const Text('Cancelar',
+                  style: TextStyle(color: Colors.white70)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -386,7 +590,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.deepPurple,
               ),
-              child: const Text('Crear Negocio', style: TextStyle(color: Colors.white)),
+              child: const Text('Crear Negocio',
+                  style: TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -401,25 +606,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1a1a2e),
-          title: const Text('Crear Negocio', style: TextStyle(color: Colors.white)),
+          title: const Text('Crear Negocio',
+              style: TextStyle(color: Colors.white)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Capital disponible: ${formatCurrency(totalCapital)}', 
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              Text('Total disponible: ${formatCurrency(totalGenerated)}',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              const Text('Ve a la pestaña "Negocios" y crea un nuevo negocio.', 
-                style: TextStyle(color: Colors.white70)),
+              const Text('Ve a la pestaña "Negocios" y crea un nuevo negocio.',
+                  style: TextStyle(color: Colors.white70)),
               const SizedBox(height: 8),
-              const Text('Recuerda usar este capital como inversión inicial.', 
-                style: TextStyle(color: Colors.white54, fontSize: 12)),
+              const Text('Recuerda usar estos ingresos como inversión inicial.',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Entendido', style: TextStyle(color: Colors.deepPurple)),
+              child: const Text('Entendido',
+                  style: TextStyle(color: Colors.deepPurple)),
             ),
           ],
         );
@@ -433,13 +643,10 @@ class _QuickActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  
-  const _QuickActionButton({
-    required this.icon, 
-    required this.label, 
-    required this.onTap
-  });
-  
+
+  const _QuickActionButton(
+      {required this.icon, required this.label, required this.onTap});
+
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -458,7 +665,11 @@ class _QuickActionButton extends StatelessWidget {
             children: [
               Icon(icon, color: const Color(0xFFB6A7FF), size: 22),
               const SizedBox(height: 4),
-              Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(label,
+                  style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600)),
             ],
           ),
         ),
@@ -471,19 +682,20 @@ class _QuickActionButton extends StatelessWidget {
 class _BusinessItem extends StatelessWidget {
   final Business business;
   final VoidCallback? onUpdate;
-  
+
   const _BusinessItem({required this.business, this.onUpdate});
-  
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
         await Navigator.push(
-          context, 
+          context,
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => 
-              BusinessDetailScreen(business: business),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                BusinessDetailScreen(business: business),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
               return SlideTransition(
                 position: Tween<Offset>(
                   begin: const Offset(1.0, 0.0),
@@ -516,18 +728,55 @@ class _BusinessItem extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFF51cf66),
+                color: _getBusinessStatusColor(business.status ?? 'active'),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(FeatherIcons.briefcase, color: Color(0xFF232140), size: 22),
+              child: Icon(_getBusinessStatusIcon(business.status ?? 'active'),
+                  color: const Color(0xFF232140), size: 22),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(business.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                  Text(business.description ?? '', style: const TextStyle(color: Color(0xFFB6A7FF), fontSize: 13)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(business.name,
+                            style: TextStyle(
+                                color: business.status == 'completed'
+                                    ? Colors.grey
+                                    : Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16)),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: _getBusinessStatusColor(
+                                  business.status ?? 'active')
+                              .withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _getBusinessStatusText(business.status ?? 'active'),
+                          style: TextStyle(
+                            color: _getBusinessStatusColor(
+                                business.status ?? 'active'),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(business.description ?? '',
+                      style: TextStyle(
+                          color: business.status == 'completed'
+                              ? Colors.grey.shade600
+                              : const Color(0xFFB6A7FF),
+                          fontSize: 13)),
                 ],
               ),
             ),
@@ -535,8 +784,16 @@ class _BusinessItem extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: const [
-                Text('Tap para ver', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                Text('Detalles', style: TextStyle(color: Color(0xFF5EDB89), fontSize: 13, fontWeight: FontWeight.bold)),
+                Text('Tap para ver',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15)),
+                Text('Detalles',
+                    style: TextStyle(
+                        color: Color(0xFF5EDB89),
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold)),
               ],
             ),
           ],
@@ -544,17 +801,58 @@ class _BusinessItem extends StatelessWidget {
       ),
     );
   }
+
+  Color _getBusinessStatusColor(String status) {
+    switch (status) {
+      case 'active':
+        return const Color(0xFF51cf66);
+      case 'completed':
+        return Colors.grey;
+      case 'paused':
+        return Colors.orange;
+      default:
+        return const Color(0xFF51cf66);
+    }
+  }
+
+  IconData _getBusinessStatusIcon(String status) {
+    switch (status) {
+      case 'active':
+        return FeatherIcons.briefcase;
+      case 'completed':
+        return FeatherIcons.check;
+      case 'paused':
+        return FeatherIcons.pause;
+      default:
+        return FeatherIcons.briefcase;
+    }
+  }
+
+  String _getBusinessStatusText(String status) {
+    switch (status) {
+      case 'active':
+        return 'ACTIVO';
+      case 'completed':
+        return 'FINALIZADO';
+      case 'paused':
+        return 'PAUSADO';
+      default:
+        return 'ACTIVO';
+    }
+  }
 }
 
 // Item de meta
 class _GoalItem extends StatelessWidget {
   final Goal goal;
-  
-  const _GoalItem({required this.goal});
-  
+  final double progress;
+
+  const _GoalItem({required this.goal, required this.progress});
+
   @override
   Widget build(BuildContext context) {
-    final progress = (goal.progress ?? 0).clamp(0, 100);
+    final progressInt = progress.round().clamp(0, 100);
+    final currentAmount = (goal.targetAmount * (progress / 100));
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -567,10 +865,20 @@ class _GoalItem extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(FeatherIcons.target, color: Color(0xFFB6A7FF), size: 16),
+              const Icon(FeatherIcons.target,
+                  color: Color(0xFFB6A7FF), size: 16),
               const SizedBox(width: 6),
-              Expanded(child: Text(goal.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15))),
-              Text('$progress%', style: const TextStyle(color: Color(0xFFB6A7FF), fontWeight: FontWeight.bold, fontSize: 15)),
+              Expanded(
+                  child: Text(goal.title,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15))),
+              Text('${progressInt}%',
+                  style: const TextStyle(
+                      color: Color(0xFFB6A7FF),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15)),
             ],
           ),
           const SizedBox(height: 6),
@@ -585,7 +893,8 @@ class _GoalItem extends StatelessWidget {
               ),
               Container(
                 height: 8,
-                width: (progress / 100) * MediaQuery.of(context).size.width * 0.7,
+                width:
+                    (progress / 100) * MediaQuery.of(context).size.width * 0.7,
                 decoration: BoxDecoration(
                   color: const Color(0xFF5EDB89),
                   borderRadius: BorderRadius.circular(8),
@@ -597,8 +906,13 @@ class _GoalItem extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Meta: \$${goal.targetAmount}', style: const TextStyle(color: Color(0xFFB6A7FF), fontSize: 13)),
-              Text('Actual: \$${(goal.targetAmount * (progress / 100)).toStringAsFixed(0)}', style: const TextStyle(color: Colors.white, fontSize: 13)),
+              Text(
+                  'Meta: ${NumberFormat.currency(locale: 'es_CO', symbol: '\$', decimalDigits: 0).format(goal.targetAmount)}',
+                  style:
+                      const TextStyle(color: Color(0xFFB6A7FF), fontSize: 13)),
+              Text(
+                  'Actual: ${NumberFormat.currency(locale: 'es_CO', symbol: '\$', decimalDigits: 0).format(currentAmount)}',
+                  style: const TextStyle(color: Colors.white, fontSize: 13)),
             ],
           ),
         ],
