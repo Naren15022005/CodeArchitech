@@ -1,0 +1,22 @@
+id: world1_js
+title: "Mundo 1 - Ruta JavaScript"
+description: "Profundización en ecosistema JavaScript: ES6, async, DOM, Node, testing."
+version: 1
+route: js
+challenges:
+  - id: 1-js-1
+    required: true
+  - id: 1-js-2
+    required: true
+  - id: 1-js-3
+    required: true
+boss:
+  id: 1-js-boss
+  status: placeholder
+  note: "Pendiente de definir (Mini-app React/Next)."
+unlock_conditions:
+  - type: world_completed
+    world: world0
+next_worlds:
+  - world15
+  - world2

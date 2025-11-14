@@ -1,0 +1,38 @@
+id: world4
+title: "Mundo 4 - Valle del Frontend"
+description: "Domina HTML y CSS para dar forma visual a tus ideas. Construye tu primera landing page."
+version: 1
+route: frontend_foundations
+emoji: "�️"
+challenges:
+  - id: 4-1
+    required: true
+  - id: 4-2
+    required: true
+  - id: 4-3
+    required: true
+  - id: 4-4
+    required: true
+  - id: 4-5
+    required: true
+boss:
+  id: 4-boss
+  title: "Proyecto Integrador - Landing Page"
+  description: "Construye una landing page completa aplicando todos los conocimientos adquiridos"
+  type: mini_project
+  difficulty: 5
+  baseXp: 150
+  status: active
+unlock_conditions:
+  - type: world_completed
+    world: world2
+  - type: world_completed
+    world: world3
+next_worlds:
+  - world5
+rewards:
+  coins: 60
+  xp: 295
+  unlocks:
+    - skin: "frontend_master"
+    - theme: "web_developer"

@@ -1,0 +1,24 @@
+id: "0-5"
+title: "Recursividad básica"
+type: "coding"
+difficulty: 3
+baseXp: 15
+tags:
+  - recursion
+  - algorithms
+statement: |-
+  Implementa `sumList(arr)` que calcule la suma de los elementos de un array de forma recursiva. No uses bucles explícitos.
+interface:
+  js: "function sumList(arr) { /* ... */ }"
+  python: "def sum_list(arr):"
+tests:
+  - input: [1,2,3,4]
+    output: 10
+  - input: []
+    output: 0
+  - input: [5]
+    output: 5
+hints:
+  - id: h1
+    text: "Caso base: lista vacía."
+    penalty_percent: 0.15

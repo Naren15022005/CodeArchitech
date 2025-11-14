@@ -1,0 +1,27 @@
+id: "0-1"
+title: "Variables y tipos"
+type: "mcq"
+difficulty: 1
+baseXp: 10
+tags:
+  - fundamentals
+  - types
+  - variables
+statement: |-
+  ¿Qué salida produce el siguiente fragmento en JavaScript?
+  ```js
+  let a = '5';
+  let b = 2;
+  console.log(a + b);
+  ```
+options:
+  - value: "7"
+  - value: "52"
+    correct: true
+  - value: "TypeError"
+  - value: "undefined"
+explanation: "En JS el operador + concatena si uno de los operandos es string: '5' + 2 => '52'."
+hints:
+  - id: h1
+    text: "¿Qué ocurre si uno de los operandos es string? Pista: operador + se sobrecarga."
+    penalty_percent: 0.10

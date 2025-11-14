@@ -1,0 +1,26 @@
+id: "1-php-2"
+title: "POO en PHP (clases y namespaces)"
+type: "coding"
+difficulty: 3
+baseXp: 18
+tags:
+  - php
+  - oop
+statement: |-
+  Implementa una clase `User` con propiedades privadas `id`, `name` y métodos `__construct($id,$name)`, `getId()`, `getName()`, `setName($name)`.
+interface:
+  php: |-
+    <?php
+    // class User { ... }
+  js: null
+tests:
+  - action: create
+    input: [1, "Ana"]
+    expect_getName: "Ana"
+  - action: setName
+    new_name: "Luis"
+    expect_getName: "Luis"
+hints:
+  - id: h1
+    text: "Usa propiedades private y getters/setters públicos."
+    penalty_percent: 0.10

@@ -1,0 +1,862 @@
+id: "2-3"
+title: "2.3 — Encapsulamiento"
+type: "theory_and_practice"
+difficulty: 3
+baseXp: 40
+tags:
+  - oop
+  - encapsulation
+  - access-modifiers
+  - getters-setters
+  - data-hiding
+  - programming-foundations
+
+# Contenido teórico del módulo
+content:
+  introduction: |-
+    El encapsulamiento es uno de los pilares fundamentales de la Programación Orientada a Objetos. Se trata de la práctica de ocultar los detalles internos de un objeto y controlar el acceso a sus datos, proporcionando una interfaz pública clara y segura para interactuar con él.
+
+  sections:
+    - title: "¿Qué es el Encapsulamiento?"
+      content: |-
+        **Definición:**
+        El encapsulamiento es el mecanismo que permite:
+        - **Ocultar** los detalles internos de implementación
+        - **Proteger** el estado interno del objeto de modificaciones incorrectas
+        - **Controlar** el acceso a los datos mediante métodos específicos
+        - **Mantener** la integridad de los datos
+
+        **Problema sin encapsulamiento:**
+        ```
+        // Sin encapsulamiento - ¡PELIGROSO!
+        class CuentaBancaria {
+          saldo: decimal         // ¡Público! Cualquiera puede modificarlo
+          titular: string        // ¡Público! Sin control
+        }
+
+        cuenta = new CuentaBancaria()
+        cuenta.saldo = -500      // ¡Saldo negativo!
+        cuenta.titular = ""      // ¡Titular vacío!
+        ```
+
+        **Beneficios del encapsulamiento:**
+        1. **Seguridad:** Protege datos críticos
+        2. **Validación:** Garantiza estados válidos
+        3. **Mantenibilidad:** Cambios internos no afectan código externo
+        4. **Modularidad:** Clara separación de responsabilidades
+        5. **Control:** Supervisión de todas las modificaciones
+
+    - title: "Modificadores de Acceso"
+      content: |-
+        Los modificadores de acceso definen quién puede acceder a los atributos y métodos de una clase.
+
+        **Tipos de modificadores:**
+
+        **1. PUBLIC (+)**
+        - Accesible desde cualquier lugar
+        - Sin restricciones de acceso
+        - Se usa para la interfaz pública de la clase
+
+        **2. PRIVATE (-)**
+        - Solo accesible desde la propia clase
+        - Máxima protección
+        - Ideal para datos internos y métodos auxiliares
+
+        **3. PROTECTED (#)**
+        - Accesible desde la clase y sus clases hijas
+        - Intermedio entre public y private
+        - Útil para herencia
+
+        **Ejemplo práctico:**
+        ```
+        class CuentaBancaria {
+          // PÚBLICO - Interfaz externa
+          public numeroCuenta: string
+          
+          // PRIVADO - Estado interno protegido
+          private _saldo: decimal
+          private _pin: string
+          
+          // PROTEGIDO - Para clases hijas
+          protected _fechaApertura: fecha
+          
+          constructor(numeroCuenta: string) {
+            this.numeroCuenta = numeroCuenta    // ✅ Público
+            this._saldo = 0                     // ✅ Privado interno
+            this._pin = this.generarPin()       // ✅ Método privado
+          }
+          
+          // MÉTODO PÚBLICO - Interfaz controlada
+          public depositar(cantidad: decimal): boolean {
+            if (cantidad > 0) {
+              this._saldo += cantidad  // ✅ Acceso interno válido
+              return true
+            }
+            return false
+          }
+          
+          // MÉTODO PRIVADO - Solo uso interno
+          private generarPin(): string {
+            return Math.random().toString().substr(2, 4)
+          }
+        }
+
+        // USO EXTERNO
+        cuenta = new CuentaBancaria("123456")
+        
+        // ✅ PERMITIDO - Público
+        console.log(cuenta.numeroCuenta)
+        cuenta.depositar(500)
+        
+        // ❌ ERROR - Privado
+        // console.log(cuenta._saldo)     // Error de compilación
+        // cuenta._pin = "1234"           // Error de compilación
+        ```
+
+        **Reglas generales:**
+        - Hacer atributos **privados** por defecto
+        - Métodos de interfaz **públicos**
+        - Métodos auxiliares **privados**
+        - Usar **protected** solo para herencia
+
+    - title: "Getters y Setters"
+      content: |-
+        Los getters y setters son métodos que proporcionan acceso controlado a los atributos privados.
+
+        **GETTERS (Acceso de lectura):**
+        - Métodos para **obtener** valores de atributos privados
+        - Pueden incluir validaciones, logs, o transformaciones
+        - Proporcionan acceso de solo lectura cuando es necesario
+
+        **SETTERS (Acceso de escritura):**
+        - Métodos para **modificar** valores de atributos privados
+        - **SIEMPRE** deben incluir validaciones
+        - Controlan cómo y cuándo se pueden cambiar los datos
+
+        **Implementación manual:**
+        ```
+        class Persona {
+          private _nombre: string
+          private _edad: entero
+          private _email: string
+          
+          // GETTER - Lectura controlada
+          public getNombre(): string {
+            return this._nombre
+          }
+          
+          public getEdad(): entero {
+            return this._edad
+          }
+          
+          // GETTER CALCULADO - Propiedades derivadas
+          public getEsMayorDeEdad(): boolean {
+            return this._edad >= 18
+          }
+          
+          // SETTER - Escritura con validación
+          public setNombre(nombre: string): void {
+            if (nombre && nombre.trim().length > 0) {
+              this._nombre = nombre.trim()
+            } else {
+              throw new Error("El nombre no puede estar vacío")
+            }
+          }
+          
+          public setEdad(edad: entero): void {
+            if (edad >= 0 && edad <= 150) {
+              this._edad = edad
+            } else {
+              throw new Error("Edad debe estar entre 0 y 150 años")
+            }
+          }
+          
+          public setEmail(email: string): void {
+            const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/
+            if (emailRegex.test(email)) {
+              this._email = email.toLowerCase()  // Normalizar
+            } else {
+              throw new Error("Formato de email inválido")
+            }
+          }
+        }
+
+        // USO CONTROLADO
+        persona = new Persona()
+        
+        // ✅ Lectura segura
+        console.log(persona.getNombre())
+        console.log(persona.getEsMayorDeEdad())
+        
+        // ✅ Escritura validada
+        persona.setNombre("María Elena")  // OK
+        persona.setEdad(25)               // OK
+        
+        // ❌ Validaciones fallan
+        // persona.setNombre("")          // Error: nombre vacío
+        // persona.setEdad(-5)            // Error: edad negativa
+        ```
+
+        **Properties automáticas (sintaxis moderna):**
+        ```
+        class Producto {
+          private _precio: decimal
+          
+          // PROPERTY - Sintaxis simplificada
+          public get precio(): decimal {
+            return this._precio
+          }
+          
+          public set precio(valor: decimal) {
+            if (valor > 0) {
+              this._precio = valor
+            } else {
+              throw new Error("El precio debe ser positivo")
+            }
+          }
+          
+          // PROPERTY DE SOLO LECTURA
+          public get precioConIVA(): decimal {
+            return this._precio * 1.21  // Calculado dinámicamente
+          }
+        }
+
+        // USO COMO ATRIBUTOS
+        producto = new Producto()
+        producto.precio = 100              // Usa setter automáticamente
+        console.log(producto.precio)       // Usa getter automáticamente
+        console.log(producto.precioConIVA) // Solo lectura
+        ```
+
+        **Ventajas de getters/setters:**
+        1. **Validación:** Controlar qué valores son válidos
+        2. **Logging:** Registrar cuándo se accede a los datos
+        3. **Transformación:** Formatear datos automáticamente
+        4. **Compatibilidad:** Cambiar implementación sin afectar interfaz
+        5. **Propiedades calculadas:** Valores derivados en tiempo real
+
+    - title: "Beneficios del Encapsulamiento"
+      content: |-
+        **1. SEGURIDAD DE DATOS**
+        El encapsulamiento protege los datos críticos de modificaciones no autorizadas:
+
+        ```
+        class CuentaBancaria {
+          private _saldo: decimal
+          private _pin: string
+          
+          // Solo métodos autorizados pueden modificar el saldo
+          public depositar(cantidad: decimal): boolean {
+            if (cantidad > 0 && this.validarOperacion()) {
+              this._saldo += cantidad
+              this.registrarTransaccion("DEPÓSITO", cantidad)
+              return true
+            }
+            return false
+          }
+          
+          // ❌ IMPOSIBLE acceso directo: cuenta._saldo = 999999
+        }
+        ```
+
+        **2. OCULTAMIENTO DE DETALLES DE IMPLEMENTACIÓN**
+        Los cambios internos no afectan el código que usa la clase:
+
+        ```
+        class GestorArchivos {
+          private _archivoLocal: boolean = true
+          private _rutaNube: string = ""
+          
+          // La interfaz pública se mantiene estable
+          public guardarArchivo(datos: string): boolean {
+            if (this._archivoLocal) {
+              return this.guardarEnDisco(datos)     // Implementación A
+            } else {
+              return this.guardarEnNube(datos)      // Implementación B
+            }
+          }
+          
+          // Cambiar de disco a nube NO afecta código cliente
+          public cambiarANube(ruta: string) {
+            this._archivoLocal = false
+            this._rutaNube = ruta
+          }
+        }
+        ```
+
+        **3. MODULARIDAD Y MANTENIMIENTO**
+        Cada clase se encarga de su propia consistencia interna:
+
+        ```
+        class Inventario {
+          private _productos: array
+          private _stock: map
+          
+          public agregarProducto(producto: Producto): void {
+            this._productos.push(producto)
+            this._stock.set(producto.codigo, 0)
+            this.actualizarIndices()      // Mantenimiento interno
+            this.notificarCambios()       // Notificaciones internas
+          }
+          
+          // Toda la lógica de consistencia está encapsulada
+          private actualizarIndices(): void { /* lógica interna */ }
+          private notificarCambios(): void { /* lógica interna */ }
+        }
+        ```
+
+        **4. FACILITA EL DEBUGGING**
+        Al controlar todos los puntos de acceso, es más fácil encontrar errores:
+
+        ```
+        class Usuario {
+          private _activo: boolean
+          
+          public setActivo(activo: boolean): void {
+            console.log(`Usuario ${this._nombre}: cambio activo ${this._activo} -> ${activo}`)
+            this._activo = activo
+            
+            if (!activo) {
+              this.cerrarSesiones()     // Lógica automática
+              this.limpiarCache()       // Limpieza automática
+            }
+          }
+          
+          // Un solo punto de control = más fácil debug
+        }
+        ```
+
+        **5. REUTILIZACIÓN SEGURA**
+        Las clases encapsuladas son más confiables para reutilizar:
+
+        ```
+        class ConfiguracionSegura {
+          private _configuracion: map
+          private _encriptada: boolean = false
+          
+          public establecerValor(clave: string, valor: any): void {
+            this.validarClave(clave)           // Validación automática
+            this.validarValor(valor)           // Validación automática
+            
+            if (this._encriptada) {
+              valor = this.encriptar(valor)    // Seguridad automática
+            }
+            
+            this._configuracion.set(clave, valor)
+            this.guardarConfiguracion()        // Persistencia automática
+          }
+          
+          // Usar esta clase es seguro porque hace todo automáticamente
+        }
+        ```
+
+    - title: "Ejemplo Completo: Sistema de Inventario Encapsulado"
+      content: |-
+        **Implementación completa con encapsulamiento:**
+
+        ```
+        class Producto {
+          // ATRIBUTOS PRIVADOS - Estado protegido
+          private _codigo: string
+          private _nombre: string
+          private _precioCompra: decimal
+          private _margenGanancia: decimal
+          private _stock: entero
+          private _stockMinimo: entero
+          
+          constructor(codigo: string, nombre: string, precioCompra: decimal) {
+            this._codigo = codigo
+            this.setNombre(nombre)           // Usar setter para validación
+            this.setPrecioCompra(precioCompra)
+            this._margenGanancia = 0.3       // 30% por defecto
+            this._stock = 0
+            this._stockMinimo = 5
+          }
+          
+          // GETTERS - Acceso de lectura controlado
+          public get codigo(): string {
+            return this._codigo
+          }
+          
+          public get nombre(): string {
+            return this._nombre
+          }
+          
+          public get stock(): entero {
+            return this._stock
+          }
+          
+          // GETTERS CALCULADOS - Propiedades derivadas
+          public get precioVenta(): decimal {
+            return this._precioCompra * (1 + this._margenGanancia)
+          }
+          
+          public get necesitaReabastecimiento(): boolean {
+            return this._stock <= this._stockMinimo
+          }
+          
+          public get valorInventario(): decimal {
+            return this._stock * this._precioCompra
+          }
+          
+          // SETTERS - Acceso de escritura validado
+          public set nombre(nuevoNombre: string) {
+            this.setNombre(nuevoNombre)
+          }
+          
+          public set margenGanancia(margen: decimal) {
+            if (margen >= 0 && margen <= 2.0) {  // Máximo 200%
+              this._margenGanancia = margen
+            } else {
+              throw new Error("Margen debe estar entre 0% y 200%")
+            }
+          }
+          
+          public set stockMinimo(cantidad: entero) {
+            if (cantidad >= 0) {
+              this._stockMinimo = cantidad
+            } else {
+              throw new Error("Stock mínimo no puede ser negativo")
+            }
+          }
+          
+          // MÉTODOS PÚBLICOS - Operaciones controladas
+          public vender(cantidad: entero): boolean {
+            if (cantidad <= 0) {
+              throw new Error("Cantidad debe ser positiva")
+            }
+            
+            if (cantidad > this._stock) {
+              throw new Error(`Stock insuficiente. Disponible: ${this._stock}`)
+            }
+            
+            this._stock -= cantidad
+            
+            if (this.necesitaReabastecimiento) {
+              this.alertarReabastecimiento()
+            }
+            
+            return true
+          }
+          
+          public reabastecer(cantidad: entero): void {
+            if (cantidad <= 0) {
+              throw new Error("Cantidad debe ser positiva")
+            }
+            
+            this._stock += cantidad
+            console.log(`Reabastecido: ${this._nombre} (+${cantidad}). Stock: ${this._stock}`)
+          }
+          
+          public aplicarDescuento(porcentaje: decimal): decimal {
+            if (porcentaje < 0 || porcentaje > 0.5) {
+              throw new Error("Descuento debe estar entre 0% y 50%")
+            }
+            
+            return this.precioVenta * (1 - porcentaje)
+          }
+          
+          // MÉTODOS PRIVADOS - Lógica interna
+          private setNombre(nombre: string): void {
+            if (!nombre || nombre.trim().length < 2) {
+              throw new Error("Nombre debe tener al menos 2 caracteres")
+            }
+            this._nombre = nombre.trim()
+          }
+          
+          private setPrecioCompra(precio: decimal): void {
+            if (precio <= 0) {
+              throw new Error("Precio de compra debe ser positivo")
+            }
+            this._precioCompra = precio
+          }
+          
+          private alertarReabastecimiento(): void {
+            console.log(`⚠️  ALERTA: ${this._nombre} necesita reabastecimiento`)
+            console.log(`   Stock actual: ${this._stock}, Mínimo: ${this._stockMinimo}`)
+          }
+        }
+
+        // USO SEGURO Y CONTROLADO
+        producto = new Producto("PROD001", "Laptop Gaming", 800)
+
+        // ✅ Configuración controlada
+        producto.margenGanancia = 0.25    // 25% margen
+        producto.stockMinimo = 3          // Mínimo 3 unidades
+
+        // ✅ Operaciones validadas
+        producto.reabastecer(10)          // Agregar stock
+        producto.vender(7)                // Vender 7, quedan 3
+        
+        // ✅ Información calculada automáticamente
+        console.log(producto.precioVenta)       // 1000 (800 * 1.25)
+        console.log(producto.valorInventario)   // 2400 (3 * 800)
+        console.log(producto.necesitaReabastecimiento) // true
+
+        // ❌ Operaciones inválidas son bloqueadas automáticamente
+        // producto.vender(5)                // Error: stock insuficiente
+        // producto.margenGanancia = -0.1    // Error: margen negativo
+        // producto._stock = 999             // Error: atributo privado
+        ```
+
+        **Características del ejemplo:**
+        1. **Datos protegidos:** Todos los atributos críticos son privados
+        2. **Validación automática:** Setters validan todos los cambios
+        3. **Propiedades calculadas:** Getters proporcionan valores derivados
+        4. **Operaciones seguras:** Métodos públicos incluyen todas las validaciones
+        5. **Consistencia garantizada:** El estado interno siempre es válido
+        6. **Alertas automáticas:** El sistema notifica situaciones importantes
+        7. **Interfaz limpia:** El código cliente es simple y claro
+
+# Ejercicios interactivos
+exercises:
+  - id: "ex1"
+    type: "code_writing"
+    title: "Implementar encapsulamiento básico"
+    instruction: |-
+      Diseña una clase `CuentaAhorros` con encapsulamiento adecuado:
+      - Atributos privados: saldo, titular, activa
+      - Constructor que inicialice todos los atributos
+      - Getters para todos los atributos
+      - Setter para titular (validar que no esté vacío)
+      - Métodos depositar y retirar con validaciones
+    
+    template: |-
+      class CuentaAhorros {
+        // Atributos privados
+        ______ _saldo: decimal
+        ______ _titular: string
+        ______ _activa: boolean
+        
+        constructor(titular: string, saldoInicial: decimal) {
+          ____________
+          ____________
+          ____________
+        }
+        
+        // Getters
+        public get saldo(): decimal {
+          ____________
+        }
+        
+        // Setter con validación
+        public set titular(nuevoTitular: string) {
+          ____________
+        }
+        
+        // Método depositar
+        public depositar(cantidad: decimal): boolean {
+          ____________
+        }
+        
+        // Método retirar
+        public retirar(cantidad: decimal): boolean {
+          ____________
+        }
+      }
+    
+    solution: |-
+      class CuentaAhorros {
+        // Atributos privados
+        private _saldo: decimal
+        private _titular: string
+        private _activa: boolean
+        
+        constructor(titular: string, saldoInicial: decimal) {
+          this.titular = titular
+          this._saldo = saldoInicial
+          this._activa = true
+        }
+        
+        // Getters
+        public get saldo(): decimal {
+          return this._saldo
+        }
+        
+        public get titular(): string {
+          return this._titular
+        }
+        
+        public get activa(): boolean {
+          return this._activa
+        }
+        
+        // Setter con validación
+        public set titular(nuevoTitular: string) {
+          if (nuevoTitular && nuevoTitular.trim().length > 0) {
+            this._titular = nuevoTitular.trim()
+          } else {
+            throw new Error("Titular no puede estar vacío")
+          }
+        }
+        
+        // Método depositar
+        public depositar(cantidad: decimal): boolean {
+          if (cantidad > 0 && this._activa) {
+            this._saldo += cantidad
+            return true
+          }
+          return false
+        }
+        
+        // Método retirar
+        public retirar(cantidad: decimal): boolean {
+          if (cantidad > 0 && cantidad <= this._saldo && this._activa) {
+            this._saldo -= cantidad
+            return true
+          }
+          return false
+        }
+      }
+    
+    validation_criteria:
+      - "Atributos marcados como private"
+      - "Constructor inicializa correctamente"
+      - "Getters retornan valores de atributos privados"
+      - "Setter titular valida entrada no vacía"
+      - "Métodos depositar/retirar incluyen validaciones"
+
+  - id: "ex2"
+    type: "multiple_choice"
+    title: "Identificar beneficios del encapsulamiento"
+    instruction: |-
+      ¿Cuál de los siguientes NO es un beneficio directo del encapsulamiento?
+    
+    options:
+      - text: "Protege los datos de modificaciones no autorizadas"
+        explanation: "Este es un beneficio principal del encapsulamiento"
+      - text: "Permite validar datos antes de almacenarlos"
+        explanation: "Los setters permiten validación automática"
+      - text: "Facilita el mantenimiento del código"
+        explanation: "Cambios internos no afectan código externo"
+      - text: "Hace que el programa se ejecute más rápido"
+        correct: true
+        explanation: "El encapsulamiento mejora seguridad y mantenibilidad, no velocidad"
+
+  - id: "ex3"
+    type: "code_analysis"
+    title: "Analizar violaciones de encapsulamiento"
+    instruction: |-
+      Identifica qué línea viola el principio de encapsulamiento:
+      
+      ```
+      class Empleado {
+        private _salario: decimal
+        public nombre: string
+        
+        public getSalario(): decimal {
+          return this._salario
+        }
+      }
+      
+      empleado = new Empleado()
+      empleado.nombre = "Juan"        // Línea A
+      empleado.getSalario()           // Línea B
+      empleado._salario = 5000        // Línea C
+      ```
+    
+    options:
+      - text: "Línea A - Acceso al atributo público nombre"
+        explanation: "Línea A es válida, nombre es público"
+      - text: "Línea B - Llamada al getter público"
+        explanation: "Línea B es correcta, usa el getter apropiado"
+      - text: "Línea C - Acceso directo al atributo privado _salario"
+        correct: true
+      - text: "Ninguna línea viola el encapsulamiento"
+        explanation: "Línea C accede directamente a un atributo privado"
+    
+    explanation: "Línea C viola el encapsulamiento al acceder directamente al atributo privado _salario"
+
+# Evaluación del módulo
+evaluation:
+  questions:
+    - id: "q1"
+      type: "multiple_choice"
+      question: "¿Qué es el encapsulamiento en programación orientada a objetos?"
+      options:
+        - text: "La capacidad de crear múltiples objetos de una clase"
+        - text: "La práctica de ocultar datos internos y controlar el acceso a ellos"
+          correct: true
+        - text: "La herencia de propiedades de una clase padre"
+        - text: "La creación de métodos estáticos"
+      explanation: "El encapsulamiento es el mecanismo de ocultar los detalles internos y controlar el acceso a los datos del objeto."
+
+    - id: "q2"
+      type: "multiple_choice"
+      question: "¿Cuál es la diferencia entre modificadores 'private' y 'public'?"
+      options:
+        - text: "private permite acceso desde cualquier lugar, public solo desde la clase"
+        - text: "No hay diferencia práctica entre ambos"
+        - text: "public permite acceso desde cualquier lugar, private solo desde la propia clase"
+          correct: true
+        - text: "private es para métodos, public es para atributos"
+      explanation: "public permite acceso desde cualquier parte del código, mientras que private restringe el acceso solo a la propia clase."
+
+    - id: "q3"
+      type: "multiple_choice"
+      question: "¿Para qué sirven los métodos getter y setter?"
+      options:
+        - text: "Para hacer los atributos más rápidos"
+        - text: "Para controlar el acceso y validar la modificación de atributos privados"
+          correct: true
+        - text: "Para crear constructores automáticos"
+        - text: "Para implementar herencia"
+      explanation: "Los getters y setters proporcionan acceso controlado a atributos privados, permitiendo validación y control."
+
+    - id: "q4"
+      type: "code_analysis"
+      question: |-
+        Analiza este código:
+        
+        ```
+        class Producto {
+          public codigo: string
+          private _precio: decimal
+          
+          public setPrecio(precio: decimal) {
+            if (precio > 0) {
+              this._precio = precio
+            }
+          }
+        }
+        
+        producto = new Producto()
+        producto.codigo = "PROD001"    // Línea A
+        producto.setPrecio(100)        // Línea B
+        producto._precio = 50          // Línea C
+        ```
+        
+        ¿Qué línea viola el encapsulamiento?
+      options:
+        - text: "Línea A"
+        - text: "Línea B"
+        - text: "Línea C"
+          correct: true
+        - text: "Ninguna línea"
+      explanation: "Línea C accede directamente al atributo privado _precio, violando el encapsulamiento."
+
+    - id: "q5"
+      type: "multiple_choice"
+      question: "¿Cuál NO es un beneficio del encapsulamiento?"
+      options:
+        - text: "Mayor seguridad de los datos"
+        - text: "Control sobre cómo se modifican los atributos"
+        - text: "Facilita el mantenimiento del código"
+        - text: "Hace que el código sea más rápido en ejecución"
+          correct: true
+      explanation: "El encapsulamiento mejora seguridad, control y mantenibilidad, pero no necesariamente la velocidad de ejecución."
+
+    - id: "q6"
+      type: "code_writing"
+      question: |-
+        Completa el getter para obtener el saldo de una cuenta bancaria:
+        
+        ```
+        class CuentaBancaria {
+          private _saldo: decimal
+          
+          public _____ getSaldo() {
+            return _____;
+          }
+        }
+        ```
+      options:
+        - text: "void, this._saldo"
+        - text: "decimal, this._saldo"
+          correct: true
+        - text: "string, _saldo"
+        - text: "number, saldo"
+      explanation: "Un getter debe retornar el tipo del atributo (decimal) y acceder al atributo privado (this._saldo)."
+
+    - id: "q7"
+      type: "multiple_choice"
+      question: "¿Qué validación es esencial en este setter para edad?"
+      options:
+        - text: "Validar que edad sea un string"
+        - text: "Validar que edad sea positiva y menor a 150"
+          correct: true
+        - text: "Convertir edad a decimal"
+        - text: "No falta nada"
+      explanation: "Un setter para edad debe validar que el valor sea positivo y dentro de un rango razonable."
+
+    - id: "q8"
+      type: "multiple_choice"
+      question: "¿Cuándo usarías 'protected' en lugar de 'private'?"
+      options:
+        - text: "Cuando quieres que las clases hijas puedan acceder al atributo"
+          correct: true
+        - text: "Cuando el atributo debe ser público"
+        - text: "Protected y private son exactamente lo mismo"
+        - text: "Cuando quieres mayor velocidad"
+      explanation: "Protected permite acceso desde la propia clase y sus clases hijas, útil para herencia."
+
+    - id: "q9"
+      type: "code_analysis"
+      question: |-
+        ¿Qué ventaja proporciona este setter?
+        
+        ```
+        public void setSaldo(decimal saldo) {
+          if (saldo >= 0) {
+            this._saldo = saldo;
+          } else {
+            throw new Error("El saldo no puede ser negativo");
+          }
+        }
+        ```
+      options:
+        - text: "Hace el código más lento"
+        - text: "Previene estados inválidos en el objeto"
+          correct: true
+        - text: "Permite saldos negativos"
+        - text: "No proporciona ninguna ventaja"
+      explanation: "Este setter valida que el saldo no sea negativo, manteniendo la integridad de los datos."
+
+    - id: "q10"
+      type: "practical_application"
+      question: |-
+        Diseña una clase Producto con encapsulamiento adecuado. ¿Cuál es la estructura correcta?
+      options:
+        - text: "Todos los atributos públicos, todos los métodos privados"
+        - text: "Atributos privados, getters/setters públicos, métodos de interfaz públicos"
+          correct: true
+        - text: "Atributos protegidos, métodos estáticos"
+        - text: "Atributos públicos, métodos públicos sin validación"
+      explanation: "El encapsulamiento correcto usa atributos privados con getters/setters públicos para control de acceso."
+
+# Recursos adicionales
+resources:
+  - title: "Principios del encapsulamiento efectivo"
+    content: |-
+      - Hacer atributos privados por defecto
+      - Proporcionar getters para lectura controlada
+      - Incluir validación en todos los setters
+      - Usar métodos privados para lógica interna
+      - Mantener interfaz pública estable
+      - Documentar claramente el comportamiento esperado
+  
+  - title: "Patrones de getters y setters"
+    content: |-
+      - Getter simple: retorna valor directo
+      - Getter calculado: deriva valor de otros atributos
+      - Setter validador: verifica datos antes de asignar
+      - Setter transformador: modifica datos al asignar
+      - Property de solo lectura: solo getter
+      - Property calculada: getter sin setter
+  
+  - title: "Casos de uso del encapsulamiento"
+    content: |-
+      - Datos financieros: saldos, precios, transacciones
+      - Información personal: contraseñas, emails, datos sensibles
+      - Estado del sistema: configuraciones, conexiones, recursos
+      - Contadores y estadísticas: métricas, logs, auditoría
+      - Validaciones de negocio: reglas específicas del dominio
+
+# Configuración de evaluación
+assessment_config:
+  passing_score: 75
+  max_attempts: 3
+  time_limit_minutes: 60
+  question_order: "random"
+  show_correct_answers: true
+  immediate_feedback: true

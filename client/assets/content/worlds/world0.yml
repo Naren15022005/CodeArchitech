@@ -1,0 +1,47 @@
+id: world0
+title: "Mundo 0 - Fundamentos"
+description: "Fundamentos de ingeniería: mentalidad, pensamiento computacional, herramientas y metodologías esenciales."
+version: 1
+route: core
+modules:
+  - id: m1
+    title: "Bienvenida & mentalidad de ingeniero"
+    required: true
+  - id: m2
+    title: "Pensamiento computacional & algoritmos básicos"
+    required: true
+  - id: m3
+    title: "Sistemas numéricos & lógica booleana"
+    required: true
+  - id: m4
+    title: "Conceptos básicos de programación"
+    required: true
+  - id: m5
+    title: "Herramientas y entorno (setup minimal)"
+    required: true
+  - id: m6
+    title: "Control de versiones (Git)"
+    required: true
+  - id: m7
+    title: "Testing & debugging (mentalidad)"
+    required: true
+  - id: m8
+    title: "Fundamentos de Ingeniería & SDLC"
+    required: true
+  - id: m9
+    title: "Pensamiento arquitectónico (introducción)"
+    required: true
+  - id: m10
+    title: "Calidad no funcional & seguridad básica"
+    required: true
+  - id: m11
+    title: "Documentación & revisión de código"
+    required: true
+boss:
+  id: 0-boss
+  status: placeholder
+  note: "Pendiente de definir (integración de conceptos fundamentales)."
+unlock_conditions: []
+next_worlds:
+  - world1_js
+  - world1_php

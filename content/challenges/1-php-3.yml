@@ -1,0 +1,19 @@
+id: "1-php-3"
+title: "Laravel CRUD básico (mini-proyecto)"
+type: "project"
+difficulty: 4
+baseXp: 25
+tags:
+  - php
+  - laravel
+  - crud
+statement: |-
+  Crea un CRUD mínimo para `Product (id, name, price)` usando Laravel: rutas, controlador `ProductController` (index, show, store, update, destroy) y migración. Validación: `name` requerido, `price` numérico > 0.
+acceptance_criteria:
+  - Rutas responden con códigos correctos
+  - Validación rechaza entradas inválidas
+  - Migración crea tabla con columnas adecuadas
+hints:
+  - id: h1
+    text: "Usa php artisan make:model Product -m y make:controller ProductController --resource."
+    penalty_percent: 0.15

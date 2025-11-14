@@ -1,0 +1,18 @@
+id: world3
+title: "Mundo 3 - Laberinto Numérico"
+description: "Explora fundamentos matemáticos, lógica, estructuras y algoritmos numéricos. Cada categoría se expande en submódulos interactivos."
+version: 1
+route: numeric
+modules:
+  - id: m3-1
+    title: "Aritmética y Fundamentos"
+    required: true
+  - id: m3-2
+    title: "Estructuras Matemáticas & Algorítmicas"
+    required: true
+  - id: m3-3
+    title: "Estructuras de Datos (Enfocadas en Matemática)"
+    required: true
+  - id: m3-4
+    title: "Algoritmos Numéricos"
+    required: true

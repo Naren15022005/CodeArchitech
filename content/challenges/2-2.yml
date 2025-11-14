@@ -1,0 +1,809 @@
+id: "2-2"
+title: "2.2 — Clases y Objetos"
+type: "theory_and_practice"
+difficulty: 3
+baseXp: 35
+tags:
+  - oop
+  - classes
+  - objects
+  - constructors
+  - methods
+  - programming-foundations
+
+# Contenido teórico del módulo
+content:
+  introduction: |-
+    Las clases y objetos son los elementos fundamentales de la Programación Orientada a Objetos. Una clase actúa como un molde o plantilla que define la estructura y comportamiento que tendrán los objetos, mientras que los objetos son instancias concretas creadas a partir de esas clases.
+
+  sections:
+    - title: "Definición de una clase"
+      content: |-
+        **¿Qué es una clase?**
+        Una clase es una plantilla o molde que define:
+        - Qué datos (atributos) tendrá el objeto
+        - Qué acciones (métodos) podrá realizar el objeto
+        - Cómo se inicializará el objeto (constructores)
+        - Cómo se limpiará cuando ya no se necesite (destructores)
+
+        **Características de las clases:**
+        1. **Abstracción**: Representa conceptos del mundo real
+        2. **Encapsulación**: Agrupa datos y métodos relacionados
+        3. **Reutilización**: Una clase puede crear múltiples objetos
+        4. **Plantilla**: No ocupa memoria hasta crear objetos
+
+        **Sintaxis básica:**
+        ```
+        class NombreClase {
+          // Atributos (datos)
+          atributo1: tipo
+          atributo2: tipo
+          
+          // Constructor
+          constructor(parámetros) {
+            // inicialización
+          }
+          
+          // Métodos (comportamientos)
+          método1() {
+            // lógica
+          }
+          
+          método2() {
+            // lógica
+          }
+        }
+        ```
+
+        **Ejemplo práctico - Clase Libro:**
+        ```
+        class Libro {
+          // Atributos
+          titulo: string
+          autor: string
+          paginas: entero
+          leido: booleano
+          
+          // Constructor
+          constructor(titulo, autor, paginas) {
+            this.titulo = titulo
+            this.autor = autor
+            this.paginas = paginas
+            this.leido = false  // por defecto no leído
+          }
+          
+          // Métodos
+          marcarComoLeido() {
+            this.leido = true
+          }
+          
+          obtenerInfo() {
+            return this.titulo + " por " + this.autor
+          }
+          
+          estaLeido() {
+            return this.leido
+          }
+        }
+        ```
+
+    - title: "Atributos (estado) y métodos (comportamiento)"
+      content: |-
+        **Atributos - El Estado del Objeto:**
+        Los atributos son variables que almacenan el estado interno del objeto. Representan las características o propiedades que definen "qué es" el objeto.
+
+        **Características de los atributos:**
+        - Almacenan datos específicos de cada instancia
+        - Cada objeto tiene su propia copia de atributos
+        - Pueden ser de diferentes tipos (string, entero, boolean, etc.)
+        - Su visibilidad puede ser pública, privada o protegida
+
+        **Métodos - El Comportamiento del Objeto:**
+        Los métodos son funciones que definen "qué puede hacer" el objeto. Representan las acciones o operaciones que el objeto puede realizar.
+
+        **Características de los métodos:**
+        - Pueden acceder y modificar los atributos del objeto
+        - Pueden recibir parámetros y retornar valores
+        - Definen la interfaz pública de la clase
+        - Pueden ser públicos, privados o protegidos
+
+        **Ejemplo comparativo:**
+        ```
+        class CuentaBancaria {
+          // ATRIBUTOS (Estado - qué es la cuenta)
+          numeroCuenta: string
+          titular: string
+          saldo: decimal
+          activa: booleano
+          fechaApertura: fecha
+          
+          // MÉTODOS (Comportamiento - qué puede hacer)
+          depositar(cantidad) {
+            if (cantidad > 0 && this.activa) {
+              this.saldo += cantidad
+              return true
+            }
+            return false
+          }
+          
+          retirar(cantidad) {
+            if (cantidad > 0 && cantidad <= this.saldo && this.activa) {
+              this.saldo -= cantidad
+              return true
+            }
+            return false
+          }
+          
+          consultarSaldo() {
+            return this.saldo
+          }
+          
+          cerrarCuenta() {
+            this.activa = false
+          }
+        }
+        ```
+
+        **Interacción entre atributos y métodos:**
+        - Los métodos operan sobre los atributos
+        - Los atributos mantienen el estado entre llamadas a métodos
+        - Los métodos pueden validar cambios en atributos
+        - Los atributos pueden ser calculados por métodos
+
+    - title: "Constructores y destructores"
+      content: |-
+        **Constructores:**
+        Un constructor es un método especial que se ejecuta automáticamente cuando se crea un objeto. Su función principal es inicializar los atributos del objeto.
+
+        **Características de los constructores:**
+        - Se llaman automáticamente al crear un objeto con "new"
+        - Tienen el mismo nombre que la clase (en algunos lenguajes)
+        - No tienen tipo de retorno
+        - Pueden recibir parámetros para personalizar la inicialización
+        - Una clase puede tener múltiples constructores (sobrecarga)
+
+        **Tipos de constructores:**
+
+        1. **Constructor por defecto**: Sin parámetros
+        ```
+        class Producto {
+          nombre: string
+          precio: decimal
+          
+          // Constructor por defecto
+          constructor() {
+            this.nombre = "Sin nombre"
+            this.precio = 0.0
+          }
+        }
+        ```
+
+        2. **Constructor parametrizado**: Con parámetros específicos
+        ```
+        class Producto {
+          nombre: string
+          precio: decimal
+          
+          // Constructor parametrizado
+          constructor(nombre, precio) {
+            this.nombre = nombre
+            this.precio = precio
+          }
+        }
+        ```
+
+        3. **Sobrecarga de constructores**: Múltiples constructores
+        ```
+        class Rectangulo {
+          ancho: decimal
+          alto: decimal
+          
+          // Constructor cuadrado (solo un lado)
+          constructor(lado) {
+            this.ancho = lado
+            this.alto = lado
+          }
+          
+          // Constructor rectángulo (dos lados)
+          constructor(ancho, alto) {
+            this.ancho = ancho
+            this.alto = alto
+          }
+          
+          // Constructor por defecto
+          constructor() {
+            this.ancho = 1.0
+            this.alto = 1.0
+          }
+        }
+        ```
+
+        **Destructores:**
+        Un destructor es un método especial que se ejecuta cuando un objeto va a ser eliminado de la memoria.
+
+        **Características de los destructores:**
+        - Se llaman automáticamente por el garbage collector
+        - Útiles para liberar recursos (archivos, conexiones, memoria)
+        - No reciben parámetros ni retornan valores
+        - No todos los lenguajes tienen destructores explícitos
+
+        **Ejemplo de destructor:**
+        ```
+        class ArchivoTexto {
+          ruta: string
+          archivo: FileHandle
+          
+          constructor(ruta) {
+            this.ruta = ruta
+            this.archivo = abrir(ruta)
+          }
+          
+          escribir(texto) {
+            this.archivo.escribir(texto)
+          }
+          
+          // DESTRUCTOR - libera recursos
+          destructor() {
+            if (this.archivo) {
+              this.archivo.cerrar()
+              console.log("Archivo cerrado: " + this.ruta)
+            }
+          }
+        }
+        ```
+
+    - title: "Instanciación de objetos"
+      content: |-
+        **¿Qué es la instanciación?**
+        Instanciación es el proceso de crear un objeto concreto a partir de una clase. Cada objeto creado es una "instancia" de la clase.
+
+        **Proceso de instanciación:**
+        1. Se reserva memoria para el objeto
+        2. Se ejecuta el constructor apropiado
+        3. Se inicializan los atributos
+        4. Se retorna una referencia al objeto creado
+
+        **Sintaxis de instanciación:**
+        ```
+        // Formato general
+        nombreObjeto = new NombreClase(parámetros)
+        
+        // Ejemplos específicos
+        auto1 = new Auto("Toyota", "Corolla", 2020)
+        cuenta = new CuentaBancaria("123456789", "Juan Pérez")
+        libro = new Libro("El Quijote", "Cervantes", 1000)
+        ```
+
+        **Independencia de instancias:**
+        Cada objeto es independiente y tiene su propia copia de atributos:
+
+        ```
+        class Contador {
+          valor: entero
+          
+          constructor() {
+            this.valor = 0
+          }
+          
+          incrementar() {
+            this.valor++
+          }
+          
+          obtenerValor() {
+            return this.valor
+          }
+        }
+
+        // Crear múltiples instancias
+        contador1 = new Contador()
+        contador2 = new Contador()
+        contador3 = new Contador()
+
+        // Cada contador es independiente
+        contador1.incrementar()  // contador1.valor = 1
+        contador1.incrementar()  // contador1.valor = 2
+        contador2.incrementar()  // contador2.valor = 1
+
+        // contador3.valor sigue siendo 0
+        ```
+
+        **Ejemplo práctico - Sistema de estudiantes:**
+        ```
+        class Estudiante {
+          nombre: string
+          edad: entero
+          notas: array
+          promedio: decimal
+          
+          constructor(nombre, edad) {
+            this.nombre = nombre
+            this.edad = edad
+            this.notas = []
+            this.promedio = 0.0
+          }
+          
+          agregarNota(nota) {
+            this.notas.push(nota)
+            this.calcularPromedio()
+          }
+          
+          calcularPromedio() {
+            if (this.notas.length > 0) {
+              suma = 0
+              for (nota in this.notas) {
+                suma += nota
+              }
+              this.promedio = suma / this.notas.length
+            }
+          }
+        }
+
+        // Creando una clase de estudiantes
+        estudiante1 = new Estudiante("Ana", 20)
+        estudiante2 = new Estudiante("Carlos", 19)
+        estudiante3 = new Estudiante("Sofia", 21)
+
+        // Cada estudiante tiene sus propias notas
+        estudiante1.agregarNota(85)
+        estudiante1.agregarNota(92)
+        estudiante2.agregarNota(78)
+        estudiante3.agregarNota(95)
+
+        // Los promedios son independientes
+        print(estudiante1.promedio)  // 88.5
+        print(estudiante2.promedio)  // 78.0
+        print(estudiante3.promedio)  // 95.0
+        ```
+
+    - title: "Métodos estáticos vs. de instancia"
+      content: |-
+        **Métodos de Instancia:**
+        Son métodos que pertenecen a objetos específicos y requieren que se cree una instancia para poder ser llamados.
+
+        **Características de métodos de instancia:**
+        - Necesitan un objeto específico para ser ejecutados
+        - Pueden acceder y modificar atributos del objeto
+        - Cada llamada opera sobre la instancia específica
+        - Se llaman usando: objeto.método()
+
+        **Métodos Estáticos:**
+        Son métodos que pertenecen a la clase en sí, no a instancias específicas. Se pueden llamar directamente desde la clase.
+
+        **Características de métodos estáticos:**
+        - Pertenecen a la clase, no a objetos específicos
+        - Se pueden llamar sin crear instancias: Clase.método()
+        - No pueden acceder a atributos de instancia
+        - Útiles para funciones utilitarias relacionadas con la clase
+        - Se marcan con la palabra clave "static"
+
+        **Ejemplo comparativo:**
+        ```
+        class UtilsMath {
+          // Atributo de instancia
+          historialOperaciones: array
+          
+          constructor() {
+            this.historialOperaciones = []
+          }
+          
+          // MÉTODO DE INSTANCIA - necesita objeto
+          guardarOperacion(operacion) {
+            this.historialOperaciones.push(operacion)
+          }
+          
+          obtenerHistorial() {
+            return this.historialOperaciones
+          }
+          
+          // MÉTODOS ESTÁTICOS - no necesitan objeto
+          static sumar(a, b) {
+            return a + b
+          }
+          
+          static restar(a, b) {
+            return a - b
+          }
+          
+          static multiplicar(a, b) {
+            return a * b
+          }
+          
+          static dividir(a, b) {
+            if (b != 0) {
+              return a / b
+            }
+            return null
+          }
+          
+          // Constantes estáticas
+          static PI = 3.14159
+          static E = 2.71828
+          
+          static calcularAreaCirculo(radio) {
+            return UtilsMath.PI * radio * radio
+          }
+        }
+
+        // USO DE MÉTODOS ESTÁTICOS (sin crear objeto)
+        resultado1 = UtilsMath.sumar(10, 5)        // 15
+        resultado2 = UtilsMath.multiplicar(3, 4)   // 12
+        area = UtilsMath.calcularAreaCirculo(5)    // 78.54
+
+        // USO DE MÉTODOS DE INSTANCIA (necesitan objeto)
+        calculadora = new UtilsMath()
+        calculadora.guardarOperacion("10 + 5 = 15")
+        calculadora.guardarOperacion("3 * 4 = 12")
+        historial = calculadora.obtenerHistorial()
+        ```
+
+        **Cuándo usar cada tipo:**
+
+        **Usar métodos estáticos cuando:**
+        - La funcionalidad no depende del estado de un objeto específico
+        - Son utilidades o herramientas relacionadas con la clase
+        - Realizan cálculos basados solo en parámetros
+        - Son constantes o configuraciones de la clase
+
+        **Usar métodos de instancia cuando:**
+        - Necesitas acceder o modificar atributos del objeto
+        - La operación depende del estado específico del objeto
+        - Cada objeto debe comportarse de manera independiente
+
+        **Ejemplo práctico - Clase Persona:**
+        ```
+        class Persona {
+          nombre: string
+          fechaNacimiento: fecha
+          edad: entero
+          
+          constructor(nombre, fechaNacimiento) {
+            this.nombre = nombre
+            this.fechaNacimiento = fechaNacimiento
+            this.edad = Persona.calcularEdad(fechaNacimiento)
+          }
+          
+          // MÉTODO DE INSTANCIA
+          cumplirAños() {
+            this.edad++
+            print(this.nombre + " ahora tiene " + this.edad + " años")
+          }
+          
+          // MÉTODO ESTÁTICO - utilidad de la clase
+          static calcularEdad(fechaNacimiento) {
+            fechaActual = obtenerFechaActual()
+            return fechaActual.año - fechaNacimiento.año
+          }
+          
+          static esMayorDeEdad(edad) {
+            return edad >= 18
+          }
+          
+          static compararEdades(persona1, persona2) {
+            return persona1.edad - persona2.edad
+          }
+        }
+
+        // Uso mixto
+        persona1 = new Persona("Juan", new Fecha(1990, 5, 15))
+        persona2 = new Persona("María", new Fecha(1995, 8, 22))
+
+        // Métodos de instancia
+        persona1.cumplirAños()
+
+        // Métodos estáticos
+        mayorEdad = Persona.esMayorDeEdad(persona1.edad)
+        diferencia = Persona.compararEdades(persona1, persona2)
+        ```
+
+# Ejercicios interactivos
+exercises:
+  - id: "ex1"
+    type: "code_writing"
+    title: "Diseñar una clase Producto"
+    instruction: |-
+      Diseña una clase `Producto` para un sistema de inventario con los siguientes requerimientos:
+      - Atributos: código, nombre, precio, cantidad en stock
+      - Constructor que inicialice todos los atributos
+      - Método para vender productos (reduce stock)
+      - Método para reabastecer (aumenta stock)
+      - Método para calcular valor total en inventario
+    
+    template: |-
+      class Producto {
+        // Definir atributos
+        ____________: ____________
+        ____________: ____________
+        ____________: ____________
+        ____________: ____________
+        
+        // Constructor
+        constructor(____________, ____________, ____________, ____________) {
+          ____________
+          ____________
+          ____________
+          ____________
+        }
+        
+        // Método vender
+        vender(cantidad) {
+          ____________
+        }
+        
+        // Método reabastecer
+        reabastecer(cantidad) {
+          ____________
+        }
+        
+        // Método calcular valor total
+        calcularValorTotal() {
+          ____________
+        }
+      }
+    
+    solution: |-
+      class Producto {
+        // Definir atributos
+        codigo: string
+        nombre: string
+        precio: decimal
+        stock: entero
+        
+        // Constructor
+        constructor(codigo, nombre, precio, stock) {
+          this.codigo = codigo
+          this.nombre = nombre
+          this.precio = precio
+          this.stock = stock
+        }
+        
+        // Método vender
+        vender(cantidad) {
+          if (cantidad <= this.stock) {
+            this.stock -= cantidad
+            return true
+          }
+          return false
+        }
+        
+        // Método reabastecer
+        reabastecer(cantidad) {
+          this.stock += cantidad
+        }
+        
+        // Método calcular valor total
+        calcularValorTotal() {
+          return this.precio * this.stock
+        }
+      }
+    
+    validation_criteria:
+      - "Atributos correctos: codigo, nombre, precio, stock"
+      - "Constructor inicializa todos los atributos"
+      - "Método vender valida stock disponible"
+      - "Método reabastecer aumenta stock"
+      - "Método calcularValorTotal retorna precio * stock"
+
+  - id: "ex2"
+    type: "multiple_choice"
+    title: "Identificar métodos estáticos vs instancia"
+    instruction: |-
+      Analiza esta clase y determina qué métodos deberían ser estáticos:
+      
+      ```
+      class Temperatura {
+        grados: decimal
+        escala: string  // "C", "F", "K"
+        
+        constructor(grados, escala) { ... }
+        
+        convertirACelsius() { ... }
+        convertirAFahrenheit() { ... }
+        convertirAKelvin() { ... }
+        
+        celsiusAFahrenheit(celsius) { ... }
+        fahrenheitACelsius(fahrenheit) { ... }
+        esTemperaturaCongelacion() { ... }
+        compararTemperaturas(temp1, temp2) { ... }
+      }
+      ```
+    
+    options:
+      - text: "convertirACelsius, convertirAFahrenheit, convertirAKelvin"
+        explanation: "Estos métodos operan sobre la instancia específica"
+      - text: "celsiusAFahrenheit, fahrenheitACelsius, compararTemperaturas"
+        correct: true
+        explanation: "Estos métodos no dependen del estado de una instancia específica"
+      - text: "esTemperaturaCongelacion, compararTemperaturas"
+        explanation: "esTemperaturaCongelacion opera sobre la instancia actual"
+      - text: "Todos deberían ser de instancia"
+        explanation: "Algunos métodos no requieren estado de instancia"
+
+  - id: "ex3"
+    type: "code_analysis"
+    title: "Analizar instanciación de objetos"
+    instruction: |-
+      Dado el siguiente código, identifica qué sucede en cada línea:
+      
+      ```
+      class Vehiculo {
+        marca: string
+        velocidad: entero
+        
+        constructor(marca) {
+          this.marca = marca
+          this.velocidad = 0
+        }
+        
+        acelerar() {
+          this.velocidad += 10
+        }
+      }
+      
+      auto1 = new Vehiculo("Toyota")  // Línea A
+      auto2 = new Vehiculo("Honda")   // Línea B
+      auto1.acelerar()                // Línea C
+      auto1.acelerar()                // Línea D
+      auto2.acelerar()                // Línea E
+      ```
+      
+      ¿Cuál es la velocidad final de cada vehículo?
+    
+    options:
+      - text: "auto1: 10, auto2: 10"
+      - text: "auto1: 20, auto2: 10"
+        correct: true
+      - text: "auto1: 30, auto2: 20"
+      - text: "auto1: 20, auto2: 20"
+    
+    explanation: "auto1 acelera dos veces (líneas C y D) = 20, auto2 acelera una vez (línea E) = 10"
+
+# Evaluación del módulo
+evaluation:
+  questions:
+    - id: "q1"
+      type: "multiple_choice"
+      question: "¿Cuál es la principal diferencia entre un atributo y un método en una clase?"
+      options:
+        - text: "Los atributos son públicos, los métodos son privados"
+        - text: "Los atributos representan el estado (datos), los métodos representan el comportamiento (acciones)"
+          correct: true
+        - text: "Los atributos son estáticos, los métodos son dinámicos"
+        - text: "No hay diferencia significativa entre ambos"
+      explanation: "Los atributos almacenan el estado del objeto (qué es), mientras que los métodos definen el comportamiento (qué puede hacer)."
+
+    - id: "q2"
+      type: "multiple_choice"
+      question: "¿Cuál es el propósito principal de un constructor en una clase?"
+      options:
+        - text: "Eliminar objetos de la memoria"
+        - text: "Inicializar los atributos del objeto cuando se crea"
+          correct: true
+        - text: "Modificar métodos existentes"
+        - text: "Copiar objetos"
+      explanation: "El constructor es un método especial que se ejecuta automáticamente al crear un objeto para inicializar sus atributos."
+
+    - id: "q3"
+      type: "code_analysis"
+      question: |-
+        En el siguiente código, ¿qué representa "marca", "modelo" y "año"?
+        
+        ```
+        class Auto {
+          marca: string
+          modelo: string
+          año: entero
+          
+          arrancar() { ... }
+          frenar() { ... }
+        }
+        ```
+      options:
+        - text: "Métodos de la clase"
+        - text: "Atributos o propiedades de la clase"
+          correct: true
+        - text: "Constructores"
+        - text: "Parámetros del método"
+      explanation: "marca, modelo y año son atributos que definen las características del objeto Auto."
+
+    - id: "q4"
+      type: "multiple_choice"
+      question: "¿Cuál es la diferencia entre métodos estáticos y métodos de instancia?"
+      options:
+        - text: "Los estáticos son más rápidos que los de instancia"
+        - text: "Los estáticos pertenecen a la clase y se llaman sin crear objetos, los de instancia requieren un objeto específico"
+          correct: true
+        - text: "Los estáticos pueden acceder a atributos privados, los de instancia no"
+        - text: "No hay diferencia práctica entre ambos"
+      explanation: "Los métodos estáticos se llaman desde la clase directamente, mientras que los de instancia necesitan un objeto específico."
+
+    - id: "q5"
+      type: "practical_application"
+      question: |-
+        Si tienes la clase "Estudiante", ¿cuál de las siguientes líneas representa correctamente la instanciación de un objeto?
+      options:
+        - text: "Estudiante.crear(\"María\", 20)"
+        - text: "estudiante1 = nuevo Estudiante(\"María\", 20)"
+          correct: true
+        - text: "class estudiante1 = Estudiante(\"María\", 20)"
+        - text: "Estudiante estudiante1 = (\"María\", 20)"
+      explanation: "La sintaxis correcta es: variable = new ClaseNombre(parámetros)"
+
+    - id: "q6"
+      type: "multiple_choice"
+      question: "¿En qué momento se ejecuta un destructor?"
+      options:
+        - text: "Cuando se declara la clase"
+        - text: "Cuando se crea un objeto"
+        - text: "Cuando se modifica un atributo"
+        - text: "Cuando el objeto es eliminado de la memoria"
+          correct: true
+      explanation: "El destructor se ejecuta automáticamente cuando el objeto va a ser eliminado de la memoria por el garbage collector."
+
+    - id: "q7"
+      type: "code_analysis"
+      question: |-
+        Analiza este código:
+        
+        ```
+        class Calculadora {
+          static PI = 3.14159
+          
+          static calcularArea(radio) {
+            return PI * radio * radio
+          }
+        }
+        ```
+        
+        ¿Cómo llamarías al método calcularArea?
+      options:
+        - text: "calc = new Calculadora(); calc.calcularArea(5)"
+        - text: "Calculadora.calcularArea(5)"
+          correct: true
+        - text: "calcularArea(5)"
+        - text: "static Calculadora.calcularArea(5)"
+      explanation: "Los métodos estáticos se llaman directamente desde la clase: NombreClase.método()"
+
+    - id: "q8"
+      type: "multiple_choice"
+      question: "¿Cuál de estos es un ejemplo válido de sobrecarga de constructores?"
+      options:
+        - text: "Tener múltiples destructores en una clase"
+        - text: "Tener múltiples constructores con diferentes parámetros en la misma clase"
+          correct: true
+        - text: "Tener constructores en diferentes clases"
+        - text: "Tener un constructor que llama a otro método"
+      explanation: "La sobrecarga de constructores permite tener múltiples constructores en la misma clase con diferentes parámetros."
+
+# Recursos adicionales
+resources:
+  - title: "Buenas prácticas para diseño de clases"
+    content: |-
+      - Usa nombres descriptivos para clases, atributos y métodos
+      - Mantén las clases enfocadas en una responsabilidad
+      - Inicializa todos los atributos en el constructor
+      - Valida parámetros en constructores y métodos
+      - Usa métodos estáticos para utilidades relacionadas con la clase
+  
+  - title: "Patrones comunes de constructores"
+    content: |-
+      - Constructor por defecto: Sin parámetros, valores predeterminados
+      - Constructor parametrizado: Con todos los datos necesarios
+      - Constructor de copia: Crea objeto basado en otro objeto
+      - Constructor builder: Para objetos complejos con muchos parámetros opcionales
+  
+  - title: "Gestión de memoria y objetos"
+    content: |-
+      - Los objetos ocupan memoria en el heap
+      - Las variables almacenan referencias a objetos
+      - El garbage collector libera objetos no referenciados
+      - Los destructores permiten limpieza manual de recursos
+      - Evita referencias circulares que impidan la liberación
+
+# Configuración de evaluación
+assessment_config:
+  passing_score: 75
+  max_attempts: 3
+  time_limit_minutes: 50
+  question_order: "random"
+  show_correct_answers: true
+  immediate_feedback: true

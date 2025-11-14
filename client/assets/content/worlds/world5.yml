@@ -1,0 +1,20 @@
+id: world5
+title: "Mundo 5 - Backend & BDs"
+description: "Fundamentos del Backend: protocolos, APIs, sesiones, arquitecturas y comunicación en tiempo real."
+version: 1
+route: backend_fundamentos
+emoji: "⛏️"
+challenges: []
+boss:
+  id: 5-boss
+  title: "Proyecto Backend Básico"
+  description: "Implementa una pequeña API REST que maneje usuarios y sesiones."
+  type: mini_project
+  difficulty: 5
+  baseXp: 200
+  status: active
+unlock_conditions: []
+next_worlds: []
+rewards:
+  coins: 80
+  xp: 350

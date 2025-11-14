@@ -1,0 +1,24 @@
+id: "0-4"
+title: "Arrays / listas y operaciones comunes"
+type: "coding"
+difficulty: 2
+baseXp: 12
+tags:
+  - arrays
+  - map_filter_reduce
+statement: |-
+  Escribe una función `unique(arr)` que reciba un array y devuelva un nuevo array con los elementos únicos preservando el orden de primera aparición.
+interface:
+  js: "function unique(arr) { /* ... */ }"
+  python: "def unique(arr):"
+tests:
+  - input: [1,2,2,3]
+    output: [1,2,3]
+  - input: ["a","b","a"]
+    output: ["a","b"]
+  - input: []
+    output: []
+hints:
+  - id: h1
+    text: "Usa un set para comprobar qué ya apareció."
+    penalty_percent: 0.10

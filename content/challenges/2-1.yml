@@ -1,0 +1,391 @@
+id: "2-1"
+title: "2.1 — Fundamentos de la POO"
+type: "theory_and_practice"
+difficulty: 3
+baseXp: 30
+tags:
+  - oop
+  - paradigms
+  - classes
+  - objects
+  - programming-foundations
+
+# Contenido teórico del módulo
+content:
+  introduction: |-
+    La Programación Orientada a Objetos (POO) es un paradigma de programación que organiza el software como una colección de objetos que interactúan entre sí. A diferencia de la programación estructurada, que se centra en funciones y procedimientos, la POO modela el mundo real a través de objetos que encapsulan tanto datos como comportamientos.
+
+  sections:
+    - title: "¿Qué es la POO y por qué existe?"
+      content: |-
+        La Programación Orientada a Objetos surgió como respuesta a las limitaciones de la programación estructurada cuando se trata de sistemas complejos y de gran escala.
+
+        **Definición:** La POO es un paradigma de programación que utiliza "objetos" - entidades que contienen datos (atributos) y código (métodos) - para representar y manipular conceptos del mundo real.
+
+        **Principales motivaciones para su creación:**
+
+        1. **Reutilización de código**: Permite crear componentes que pueden ser reutilizados en diferentes partes del programa.
+
+        2. **Mantenibilidad**: El código organizado en objetos es más fácil de mantener y modificar.
+
+        3. **Modelado natural**: Permite representar conceptos del mundo real de manera más intuitiva.
+
+        4. **Escalabilidad**: Facilita el desarrollo de sistemas grandes y complejos.
+
+        **Ejemplo conceptual:**
+        Imagina que estás modelando un sistema de biblioteca. En lugar de tener funciones separadas como `prestar_libro()`, `devolver_libro()`, `buscar_usuario()`, la POO te permite crear objetos como `Libro`, `Usuario`, `Biblioteca` que contienen tanto sus datos como las operaciones que pueden realizar.
+
+    - title: "Comparación con la programación estructurada"
+      content: |-
+        **Programación Estructurada:**
+        - Se basa en funciones y procedimientos
+        - Los datos y las funciones están separados
+        - Flujo de control top-down (de arriba hacia abajo)
+        - Enfoque: "¿Qué hace el programa?"
+
+        **Programación Orientada a Objetos:**
+        - Se basa en objetos que encapsulan datos y métodos
+        - Los datos y comportamientos están unidos
+        - Interacción entre objetos mediante mensajes
+        - Enfoque: "¿Qué objetos existen y cómo interactúan?"
+
+        **Tabla comparativa:**
+
+        | Aspecto | Estructurada | Orientada a Objetos |
+        |---------|-------------|-------------------|
+        | Unidad básica | Función | Objeto |
+        | Organización | Módulos funcionales | Clases y objetos |
+        | Datos | Variables globales/locales | Atributos del objeto |
+        | Reutilización | Llamadas a funciones | Herencia y composición |
+        | Complejidad | Limitada para sistemas grandes | Escalable |
+
+        **Ejemplo práctico:**
+
+        *Enfoque estructurado:*
+        ```
+        // Variables globales
+        nombre_jugador = "Ana"
+        vida_jugador = 100
+        nivel_jugador = 1
+
+        // Funciones separadas
+        función atacar(daño)
+        función curar(cantidad)
+        función subir_nivel()
+        ```
+
+        *Enfoque orientado a objetos:*
+        ```
+        // Todo encapsulado en un objeto
+        Jugador {
+          - nombre: "Ana"
+          - vida: 100
+          - nivel: 1
+          
+          + atacar(daño)
+          + curar(cantidad)
+          + subir_nivel()
+        }
+        ```
+
+    - title: "Conceptos centrales: clases, objetos, instancias, mensajes"
+      content: |-
+        **1. Clase:**
+        Una clase es un "molde" o "plantilla" que define las características y comportamientos que tendrán los objetos creados a partir de ella.
+
+        - Define qué atributos (datos) tendrá el objeto
+        - Define qué métodos (funciones) podrá ejecutar el objeto
+        - No ocupa memoria hasta que se crea un objeto
+
+        **2. Objeto:**
+        Un objeto es una instancia específica de una clase. Es una entidad concreta que existe en memoria.
+
+        - Tiene valores específicos para sus atributos
+        - Puede ejecutar los métodos definidos en su clase
+        - Cada objeto es independiente de otros objetos
+
+        **3. Instancia:**
+        Instancia es sinónimo de objeto. El proceso de crear un objeto a partir de una clase se llama "instanciación".
+
+        **4. Mensajes:**
+        Los mensajes son la forma en que los objetos se comunican entre sí. Un objeto envía un mensaje a otro objeto para solicitarle que ejecute uno de sus métodos.
+
+        **Analogía con el mundo real:**
+        - **Clase**: El plano arquitectónico de una casa
+        - **Objeto/Instancia**: Una casa específica construida siguiendo ese plano
+        - **Atributos**: Características como color, número de habitaciones, dirección
+        - **Métodos**: Acciones como abrir puerta, encender luces, tocar timbre
+        - **Mensajes**: Tocar el timbre (enviar mensaje) para que alguien abra la puerta (ejecutar método)
+
+    - title: "Ejemplo introductorio: modelar un Jugador en un juego"
+      content: |-
+        Vamos a modelar un jugador de videojuego para entender estos conceptos:
+
+        **Análisis del problema:**
+        Un jugador en un juego típicamente tiene:
+        - Características: nombre, vida, nivel, experiencia, inventario
+        - Acciones: atacar, defenderse, usar objeto, ganar experiencia, subir de nivel
+
+        **Diseño de la clase Jugador:**
+
+        ```
+        Clase: Jugador
+        
+        Atributos (datos):
+        - nombre: string
+        - vida: entero
+        - vidaMaxima: entero
+        - nivel: entero
+        - experiencia: entero
+        - experienciaParaSiguienteNivel: entero
+        
+        Métodos (comportamientos):
+        - atacar(objetivo, daño): reducir vida del objetivo
+        - recibirDaño(cantidad): reducir propia vida
+        - curar(cantidad): aumentar vida (sin exceder máximo)
+        - ganarExperiencia(cantidad): sumar experiencia y verificar subida de nivel
+        - subirNivel(): aumentar nivel y estadísticas
+        - estaVivo(): verificar si vida > 0
+        ```
+
+        **Ejemplo de uso:**
+
+        ```
+        // Crear instancias (objetos)
+        jugador1 = nuevo Jugador("Aragorn", 120, 5)
+        jugador2 = nuevo Jugador("Legolas", 100, 5)
+
+        // Enviar mensajes (llamar métodos)
+        jugador1.atacar(jugador2, 25)  // Aragorn ataca a Legolas
+        jugador2.recibirDaño(25)       // Legolas pierde 25 de vida
+        
+        si jugador2.estaVivo():
+            jugador2.atacar(jugador1, 20)  // Legolas contraataca
+        ```
+
+        **Ventajas de este diseño:**
+        1. **Encapsulación**: Toda la información del jugador está en un solo lugar
+        2. **Reutilización**: Podemos crear múltiples jugadores usando la misma clase
+        3. **Mantenibilidad**: Si necesitamos cambiar cómo funciona un jugador, solo modificamos la clase
+        4. **Claridad**: El código refleja claramente lo que representa (un jugador con sus características y habilidades)
+
+# Ejercicios interactivos
+exercises:
+  - id: "ex1"
+    type: "code_writing"
+    title: "Definir atributos de una clase"
+    instruction: |-
+      Define los atributos que tendría una clase `Vehiculo` para modelar vehículos en general.
+      Incluye al menos 4 atributos que sean comunes a todos los vehículos.
+    
+    template: |-
+      Clase: Vehiculo
+      
+      Atributos:
+      - ____________: ____________
+      - ____________: ____________
+      - ____________: ____________
+      - ____________: ____________
+    
+    solution: |-
+      Clase: Vehiculo
+      
+      Atributos:
+      - marca: string
+      - modelo: string
+      - año: entero
+      - velocidadMaxima: entero
+      (o variaciones válidas como: color, numPuertas, precio, combustible, etc.)
+    
+    validation_criteria:
+      - "Al menos 4 atributos listados"
+      - "Tipos de datos apropiados"
+      - "Atributos aplicables a vehículos en general"
+
+  - id: "ex2"
+    type: "concept_mapping"
+    title: "Identificar conceptos POO"
+    instruction: |-
+      En el siguiente escenario, identifica qué representa cada elemento en términos de POO:
+      
+      "En una aplicación de redes sociales, existe el plano para crear perfiles de usuario. 
+      María crea su perfil con nombre 'María García', edad 28, y ciudad 'Madrid'. 
+      Luego María envía una solicitud de amistad a Carlos."
+    
+    options:
+      - concept: "Clase"
+        example: "Plano para crear perfiles de usuario"
+        correct: true
+      - concept: "Objeto/Instancia"
+        example: "El perfil específico de María"
+        correct: true
+      - concept: "Atributos"
+        example: "nombre, edad, ciudad"
+        correct: true
+      - concept: "Método"
+        example: "enviar solicitud de amistad"
+        correct: true
+      - concept: "Mensaje"
+        example: "La solicitud de amistad que María envía a Carlos"
+        correct: true
+
+  - id: "ex3"
+    type: "comparison_table"
+    title: "Programación Estructurada vs POO"
+    instruction: |-
+      Completa la tabla comparativa indicando las principales diferencias:
+    
+    table:
+      headers: ["Aspecto", "Programación Estructurada", "POO"]
+      rows:
+        - ["Unidad básica", "_____", "_____"]
+        - ["Organización de datos", "_____", "_____"]
+        - ["Reutilización", "_____", "_____"]
+        - ["Enfoque principal", "_____", "_____"]
+    
+    solution:
+      rows:
+        - ["Unidad básica", "Función/Procedimiento", "Objeto"]
+        - ["Organización de datos", "Variables separadas", "Atributos del objeto"]
+        - ["Reutilización", "Llamadas a funciones", "Herencia y composición"]
+        - ["Enfoque principal", "¿Qué hace?", "¿Qué objetos existen?"]
+
+# Evaluación del módulo
+evaluation:
+  questions:
+    - id: "q1"
+      type: "multiple_choice"
+      question: "¿Cuál es la principal diferencia entre una clase y un objeto?"
+      options:
+        - text: "Una clase es más grande que un objeto"
+        - text: "Una clase es un molde, un objeto es una instancia específica de esa clase"
+          correct: true
+        - text: "Una clase tiene métodos, un objeto tiene atributos"
+        - text: "No hay diferencia, son sinónimos"
+      explanation: "Una clase es la plantilla o molde que define cómo serán los objetos, mientras que un objeto es una instancia concreta creada a partir de esa clase."
+
+    - id: "q2"
+      type: "multiple_choice"
+      question: "En el contexto de POO, ¿qué es un mensaje?"
+      options:
+        - text: "Un texto que se muestra en pantalla"
+        - text: "La comunicación entre objetos para solicitar la ejecución de un método"
+          correct: true
+        - text: "Un atributo especial de una clase"
+        - text: "Una variable global del programa"
+      explanation: "Un mensaje es la forma en que un objeto solicita a otro objeto que ejecute uno de sus métodos. Es el mecanismo de comunicación entre objetos."
+
+    - id: "q3"
+      type: "multiple_choice"
+      question: "¿Cuál de estas afirmaciones describe mejor la ventaja de la POO sobre la programación estructurada?"
+      options:
+        - text: "La POO es más rápida en ejecución"
+        - text: "La POO permite mejor organización del código y mayor reutilización"
+          correct: true
+        - text: "La POO usa menos memoria"
+        - text: "La POO es más fácil de aprender"
+      explanation: "La principal ventaja de la POO es la mejor organización del código mediante el encapsulamiento de datos y comportamientos, lo que facilita el mantenimiento y la reutilización."
+
+    - id: "q4"
+      type: "code_analysis"
+      question: |-
+        Analiza este diseño de clase y responde: ¿Qué principio de POO se está aplicando al mantener los atributos y métodos relacionados juntos?
+        
+        ```
+        Clase: CuentaBancaria
+        Atributos:
+        - numeroCuenta
+        - saldo
+        - titular
+        
+        Métodos:
+        - depositar(cantidad)
+        - retirar(cantidad)
+        - consultarSaldo()
+        ```
+      options:
+        - text: "Herencia"
+        - text: "Polimorfismo"
+        - text: "Encapsulamiento"
+          correct: true
+        - text: "Abstracción"
+      explanation: "El encapsulamiento es el principio que agrupa datos (atributos) y comportamientos (métodos) relacionados en una misma unidad (clase), manteniendo la cohesión del código."
+
+    - id: "q5"
+      type: "practical_application"
+      question: |-
+        Si quisieras modelar un sistema de biblioteca usando POO, ¿cuáles serían las principales clases que identificarías?
+        
+        Selecciona las opciones más apropiadas:
+      options:
+        - text: "Libro, Usuario, Prestamo"
+          correct: true
+        - text: "prestar_libro(), devolver_libro(), buscar_usuario()"
+        - text: "nombre, titulo, fecha"
+        - text: "biblioteca.db, usuarios.txt, libros.csv"
+      explanation: "En POO identificamos entidades del mundo real como clases. Libro, Usuario y Prestamo son las entidades principales en un sistema de biblioteca, cada una con sus propios atributos y métodos."
+
+    - id: "q6"
+      type: "code_writing"
+      question: |-
+        Escribe la estructura básica de una clase `Estudiante` que tenga los atributos: nombre, edad, carrera y los métodos: estudiar(), presentarExamen().
+        
+        Usa la sintaxis de pseudo-código mostrada en el módulo.
+      template: |-
+        Clase: ____________
+        
+        Atributos:
+        - ____________: ____________
+        - ____________: ____________
+        - ____________: ____________
+        
+        Métodos:
+        - ____________()
+        - ____________()
+      solution: |-
+        Clase: Estudiante
+        
+        Atributos:
+        - nombre: string
+        - edad: entero
+        - carrera: string
+        
+        Métodos:
+        - estudiar()
+        - presentarExamen()
+      validation_criteria:
+        - "Nombre de clase correcto: Estudiante"
+        - "Tres atributos especificados: nombre, edad, carrera"
+        - "Tipos de datos apropiados"
+        - "Dos métodos especificados: estudiar(), presentarExamen()"
+
+# Recursos adicionales
+resources:
+  - title: "Historia de la POO"
+    content: |-
+      La POO tiene sus raíces en el lenguaje Simula (1960s), fue popularizada por Smalltalk (1970s) y adoptada masivamente con C++ (1980s). Hoy es el paradigma dominante en la industria del software.
+  
+  - title: "Cuándo usar POO"
+    content: |-
+      La POO es especialmente útil para:
+      - Sistemas complejos con muchas entidades interrelacionadas
+      - Aplicaciones que requieren reutilización de código
+      - Proyectos con equipos grandes de desarrollo
+      - Software que necesita ser mantenido a largo plazo
+  
+  - title: "Paradigmas alternativos"
+    content: |-
+      Además de POO y programación estructurada, existen otros paradigmas como:
+      - Programación funcional (Haskell, Lisp)
+      - Programación lógica (Prolog)
+      - Programación reactiva (RxJS, RxJava)
+      Cada paradigma tiene sus fortalezas según el tipo de problema a resolver.
+
+# Configuración de evaluación
+assessment_config:
+  passing_score: 70
+  max_attempts: 3
+  time_limit_minutes: 45
+  question_order: "random"
+  show_correct_answers: true
+  immediate_feedback: true

@@ -1,0 +1,506 @@
+id: "4-boss"
+title: "Proyecto Integrador - Landing Page"
+type: "boss_project"
+difficulty: 5
+baseXp: 150
+coins: 40
+tags:
+  - project
+  - html
+  - css
+  - layout
+  - responsive
+  - boss_challenge
+description: |-
+  🏯 **BOSS DE LA ALDEA DEL FRONTEND**
+  
+  ¡Hora de demostrar todo lo que has aprendido! Construye una landing page completa para un producto ficticio, aplicando todos los conocimientos de HTML y CSS que has adquirido.
+
+project_brief:
+  title: "🚀 Misión Final: Landing Page Profesional"
+  context: |-
+    Has sido contratado como desarrollador frontend junior para crear la página web de lanzamiento de un producto innovador. El cliente quiere una landing page moderna, atractiva y completamente funcional.
+
+    **Elige uno de estos productos ficticios:**
+    1. **"CodeCamp"** - Plataforma de aprendizaje de programación
+    2. **"EcoSmart"** - App para reducir huella de carbono
+    3. **"FitTracker Pro"** - Dispositivo wearable para deportistas
+    4. **"StudyBuddy"** - Herramienta de estudio colaborativo
+    5. **Tu propia idea** - Cualquier producto que te inspire
+
+requirements:
+  technical:
+    - title: "📋 Requisitos Técnicos Obligatorios"
+    - items:
+      - "HTML5 semántico y válido"
+      - "CSS responsivo (mobile-first)"
+      - "Al menos 5 secciones diferentes"
+      - "Formulario de contacto funcional"
+      - "Navegación fija o sticky"
+      - "Imágenes optimizadas con alt text"
+      - "Código limpio y bien comentado"
+
+  content:
+    - title: "🎯 Contenido Requerido"
+    - sections:
+      - name: "Header/Navigation"
+        details: "Logo, menú de navegación, call-to-action principal"
+      - name: "Hero Section"
+        details: "Título impactante, subtítulo, botón de acción, imagen/video hero"
+      - name: "Features/Benefits"
+        details: "Mínimo 3 características principales del producto"
+      - name: "About/How it Works"
+        details: "Explicación del producto, proceso o empresa"
+      - name: "Testimonials/Social Proof"
+        details: "Testimonios de usuarios, logos de clientes, estadísticas"
+      - name: "Pricing/Plans (opcional)"
+        details: "Tabla de precios o planes de suscripción"
+      - name: "Contact/CTA"
+        details: "Formulario de contacto, newsletter, información de contacto"
+      - name: "Footer"
+        details: "Enlaces legales, redes sociales, información adicional"
+
+  design:
+    - title: "🎨 Criterios de Diseño"
+    - guidelines:
+      - "Paleta de colores coherente (máximo 4 colores)"
+      - "Tipografía legible y jerárquica"
+      - "Espaciado y alineación consistentes"
+      - "Contraste adecuado para accesibilidad"
+      - "Diseño responsivo en 3 breakpoints mínimo"
+      - "Elementos interactivos con hover effects"
+
+structure_template: |
+  <!DOCTYPE html>
+  <html lang="es">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Nombre del Producto - Landing Page</title>
+      <meta name="description" content="Descripción atractiva del producto">
+      <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+      <!-- HEADER & NAVIGATION -->
+      <header class="header">
+          <nav class="navbar">
+              <div class="nav-brand">
+                  <img src="logo.png" alt="Logo de Producto">
+              </div>
+              <ul class="nav-menu">
+                  <li><a href="#inicio">Inicio</a></li>
+                  <li><a href="#caracteristicas">Características</a></li>
+                  <li><a href="#sobre">Sobre</a></li>
+                  <li><a href="#contacto">Contacto</a></li>
+              </ul>
+              <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+          </nav>
+      </header>
+
+      <!-- HERO SECTION -->
+      <section id="inicio" class="hero">
+          <div class="hero-content">
+              <h1 class="hero-title">Título Impactante del Producto</h1>
+              <p class="hero-subtitle">Subtítulo que explique el valor principal</p>
+              <div class="hero-actions">
+                  <a href="#contacto" class="btn btn-primary">Comenzar Ahora</a>
+                  <a href="#caracteristicas" class="btn btn-secondary">Saber Más</a>
+              </div>
+          </div>
+          <div class="hero-image">
+              <img src="hero-image.jpg" alt="Imagen representativa del producto">
+          </div>
+      </section>
+
+      <!-- FEATURES SECTION -->
+      <section id="caracteristicas" class="features">
+          <div class="container">
+              <h2 class="section-title">¿Por qué elegir nuestro producto?</h2>
+              <div class="features-grid">
+                  <div class="feature-card">
+                      <div class="feature-icon">🚀</div>
+                      <h3>Característica 1</h3>
+                      <p>Descripción de la característica</p>
+                  </div>
+                  <div class="feature-card">
+                      <div class="feature-icon">⚡</div>
+                      <h3>Característica 2</h3>
+                      <p>Descripción de la característica</p>
+                  </div>
+                  <div class="feature-card">
+                      <div class="feature-icon">🛡️</div>
+                      <h3>Característica 3</h3>
+                      <p>Descripción de la característica</p>
+                  </div>
+              </div>
+          </div>
+      </section>
+
+      <!-- ABOUT/HOW IT WORKS SECTION -->
+      <section id="sobre" class="about">
+          <div class="container">
+              <div class="about-content">
+                  <div class="about-text">
+                      <h2>Cómo funciona</h2>
+                      <p>Explicación del producto o proceso...</p>
+                      <ul>
+                          <li>Paso 1: Descripción</li>
+                          <li>Paso 2: Descripción</li>
+                          <li>Paso 3: Descripción</li>
+                      </ul>
+                  </div>
+                  <div class="about-image">
+                      <img src="about-image.jpg" alt="Imagen explicativa">
+                  </div>
+              </div>
+          </div>
+      </section>
+
+      <!-- TESTIMONIALS SECTION -->
+      <section class="testimonials">
+          <div class="container">
+              <h2 class="section-title">Lo que dicen nuestros usuarios</h2>
+              <div class="testimonials-grid">
+                  <div class="testimonial-card">
+                      <p>"Testimonial del usuario..."</p>
+                      <div class="testimonial-author">
+                          <img src="user1.jpg" alt="Foto de usuario">
+                          <cite>Nombre Usuario - Cargo</cite>
+                      </div>
+                  </div>
+                  <!-- Más testimonials -->
+              </div>
+          </div>
+      </section>
+
+      <!-- CONTACT SECTION -->
+      <section id="contacto" class="contact">
+          <div class="container">
+              <h2 class="section-title">¿Listo para comenzar?</h2>
+              <div class="contact-content">
+                  <div class="contact-info">
+                      <h3>Contáctanos</h3>
+                      <p>Información de contacto...</p>
+                  </div>
+                  <form class="contact-form">
+                      <div class="form-group">
+                          <label for="name">Nombre completo</label>
+                          <input type="text" id="name" name="name" required>
+                      </div>
+                      <div class="form-group">
+                          <label for="email">Correo electrónico</label>
+                          <input type="email" id="email" name="email" required>
+                      </div>
+                      <div class="form-group">
+                          <label for="message">Mensaje</label>
+                          <textarea id="message" name="message" rows="5" required></textarea>
+                      </div>
+                      <button type="submit" class="btn btn-primary">Enviar Mensaje</button>
+                  </form>
+              </div>
+          </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="footer">
+          <div class="container">
+              <div class="footer-content">
+                  <div class="footer-section">
+                      <h4>Producto</h4>
+                      <ul>
+                          <li><a href="#">Características</a></li>
+                          <li><a href="#">Precios</a></li>
+                          <li><a href="#">FAQ</a></li>
+                      </ul>
+                  </div>
+                  <div class="footer-section">
+                      <h4>Empresa</h4>
+                      <ul>
+                          <li><a href="#">Sobre nosotros</a></li>
+                          <li><a href="#">Blog</a></li>
+                          <li><a href="#">Carreras</a></li>
+                      </ul>
+                  </div>
+                  <div class="footer-section">
+                      <h4>Síguenos</h4>
+                      <div class="social-links">
+                          <a href="#" aria-label="Facebook">📘</a>
+                          <a href="#" aria-label="Twitter">🐦</a>
+                          <a href="#" aria-label="Instagram">📷</a>
+                      </div>
+                  </div>
+              </div>
+              <div class="footer-bottom">
+                  <p>&copy; 2024 Nombre del Producto. Todos los derechos reservados.</p>
+              </div>
+          </div>
+      </footer>
+  </body>
+  </html>
+
+css_guidelines: |
+  /* CSS BASE - Ejemplo de estructura recomendada */
+
+  /* 1. RESET Y VARIABLES */
+  * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+  }
+
+  :root {
+      --primary-color: #007bff;
+      --secondary-color: #6c757d;
+      --success-color: #28a745;
+      --danger-color: #dc3545;
+      --light-color: #f8f9fa;
+      --dark-color: #343a40;
+      
+      --font-primary: 'Arial', sans-serif;
+      --font-secondary: 'Georgia', serif;
+      
+      --spacing-xs: 0.5rem;
+      --spacing-sm: 1rem;
+      --spacing-md: 2rem;
+      --spacing-lg: 3rem;
+      --spacing-xl: 4rem;
+      
+      --border-radius: 0.375rem;
+      --box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  }
+
+  /* 2. ESTILOS BASE */
+  body {
+      font-family: var(--font-primary);
+      line-height: 1.6;
+      color: var(--dark-color);
+  }
+
+  .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--spacing-sm);
+  }
+
+  /* 3. COMPONENTES REUTILIZABLES */
+  .btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: var(--border-radius);
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+  }
+
+  .btn-primary:hover {
+      background-color: #0056b3;
+      transform: translateY(-2px);
+  }
+
+  .section-title {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: var(--spacing-lg);
+  }
+
+  /* 4. LAYOUT ESPECÍFICO */
+  .header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: white;
+      box-shadow: var(--box-shadow);
+      z-index: 1000;
+  }
+
+  .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+  }
+
+  .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      min-height: 100vh;
+      padding-top: 80px; /* altura del header */
+  }
+
+  .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--spacing-md);
+  }
+
+  /* 5. RESPONSIVE DESIGN */
+  @media (max-width: 768px) {
+      .hero {
+          grid-template-columns: 1fr;
+          text-align: center;
+      }
+      
+      .nav-menu {
+          display: none;
+      }
+      
+      .section-title {
+          font-size: 2rem;
+      }
+  }
+
+  @media (max-width: 480px) {
+      .container {
+          padding: 0 0.5rem;
+      }
+      
+      .btn {
+          display: block;
+          width: 100%;
+          margin-bottom: 1rem;
+      }
+  }
+
+evaluation_criteria:
+  structure:
+    weight: 30
+    description: "Estructura HTML correcta y semántica"
+    points:
+      - "HTML5 válido (10 pts)"
+      - "Uso correcto de etiquetas semánticas (10 pts)"
+      - "Jerarquía de encabezados lógica (5 pts)"
+      - "Atributos alt en imágenes (5 pts)"
+
+  styling:
+    weight: 30
+    description: "Uso de CSS para estilo y layout"
+    points:
+      - "Layout responsivo funcional (15 pts)"
+      - "Estilos visuales atractivos (10 pts)"
+      - "Uso efectivo de Flexbox/Grid (5 pts)"
+
+  semantics:
+    weight: 20
+    description: "Semántica y accesibilidad"
+    points:
+      - "Formularios accesibles (10 pts)"
+      - "Navegación por teclado (5 pts)"
+      - "Contraste de colores adecuado (5 pts)"
+
+  creativity:
+    weight: 20
+    description: "Creatividad y diseño"
+    points:
+      - "Diseño original y atractivo (10 pts)"
+      - "Interacciones y efectos (5 pts)"
+      - "Contenido bien pensado (5 pts)"
+
+submission_format:
+  files_required:
+    - "index.html - Archivo HTML principal"
+    - "styles.css - Archivo CSS principal"
+    - "images/ - Carpeta con imágenes optimizadas"
+    - "README.md - Documentación del proyecto"
+
+  readme_content: |
+    # Nombre del Producto - Landing Page
+
+    ## Descripción del Proyecto
+    Breve descripción del producto ficticio y objetivo de la landing page.
+
+    ## Características Implementadas
+    - [ ] Header con navegación
+    - [ ] Hero section
+    - [ ] Sección de características
+    - [ ] Formulario de contacto
+    - [ ] Footer
+    - [ ] Diseño responsivo
+
+    ## Tecnologías Utilizadas
+    - HTML5 semántico
+    - CSS3 (Flexbox/Grid)
+    - Responsive Design
+
+    ## Instrucciones de Uso
+    1. Abrir index.html en el navegador
+    2. Navegar por las diferentes secciones
+    3. Probar el formulario de contacto
+
+    ## Decisiones de Diseño
+    Explicar las decisiones tomadas en cuanto a:
+    - Paleta de colores
+    - Tipografía
+    - Layout
+    - Interacciones
+
+advanced_features:
+  title: "🌟 Características Avanzadas (Bonus)"
+  optional_features:
+    - "Animaciones CSS (keyframes)"
+    - "Menú hamburguesa funcional"
+    - "Smooth scrolling"
+    - "Loading states en formularios"
+    - "Dark mode toggle"
+    - "Galería de imágenes"
+    - "Contador o estadísticas animadas"
+    - "Parallax effects"
+    - "Custom 404 page"
+    - "Optimización de imágenes"
+
+resources:
+  inspiration:
+    - "Dribbble.com - Inspiración de diseño"
+    - "Awwwards.com - Websites premiados"
+    - "Land-book.com - Landing page gallery"
+    - "PageFlows.com - UX patterns"
+
+  assets:
+    - "Unsplash.com - Imágenes gratuitas"
+    - "Pexels.com - Fotos stock"
+    - "Heroicons.com - Iconos SVG"
+    - "Google Fonts - Tipografías"
+
+  tools:
+    - "Chrome DevTools - Testing responsivo"
+    - "WAVE - Evaluación de accesibilidad"
+    - "W3C Validator - Validación HTML/CSS"
+    - "Lighthouse - Auditoría de performance"
+
+final_tips:
+  - "Planifica antes de codificar: wireframes y mockups"
+  - "Mobile-first: diseña primero para móvil"
+  - "Testa en diferentes dispositivos y navegadores"
+  - "Optimiza imágenes para web (jpg, png, webp)"
+  - "Usa comentarios en CSS para organizar el código"
+  - "Aplica principios de UX: claridad, consistencia, feedback"
+  - "No olvides la accesibilidad desde el inicio"
+  - "Itera y mejora basándote en feedback"
+
+grading_rubric:
+  excellent: "90-100 pts: Proyecto excepcional, supera expectativas, código limpio, diseño profesional"
+  good: "80-89 pts: Proyecto sólido, cumple todos los requisitos, buen nivel técnico"
+  satisfactory: "70-79 pts: Proyecto funcional, cumple la mayoría de requisitos, áreas de mejora"
+  needs_improvement: "60-69 pts: Proyecto básico, cumple requisitos mínimos, múltiples problemas"
+  unsatisfactory: "< 60 pts: Proyecto incompleto o no funcional"
+
+validation:
+  manual_review: true
+  peer_review: true
+  auto_checks:
+    - "HTML validation (W3C)"
+    - "CSS validation"
+    - "Responsive design test"
+    - "Accessibility basic check"
+    - "Performance audit"
+
+submission_deadline: "2 semanas desde inicio"
+estimated_time: "20-30 horas de trabajo"
+difficulty_level: "Intermedio-Avanzado"

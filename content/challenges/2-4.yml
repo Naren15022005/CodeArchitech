@@ -1,0 +1,1136 @@
+id: "2-4"
+title: "2.4 — Abstracción"
+type: "theory_and_practice"
+difficulty: 4
+baseXp: 45
+tags:
+  - oop
+  - abstraction
+  - abstract-classes
+  - interfaces
+  - polymorphism
+  - design-patterns
+
+# Contenido teórico del módulo
+content:
+  introduction: |-
+    La abstracción es uno de los pilares fundamentales de la programación orientada a objetos. Se trata del proceso de ocultar detalles complejos de implementación y exponer solo las características esenciales de un objeto, permitiendo manejar la complejidad del software de manera efectiva.
+
+  sections:
+    - title: "Concepto de Abstracción"
+      content: |-
+        **¿Qué es la abstracción?**
+        La abstracción es el proceso de simplificar sistemas complejos al:
+        - **Ocultar** detalles de implementación innecesarios
+        - **Exponer** solo las características esenciales
+        - **Simplificar** la interfaz de uso
+        - **Enfocarse** en QUÉ hace algo, no en CÓMO lo hace
+
+        **Ejemplo del mundo real:**
+        Cuando conduces un auto, usas una abstracción:
+        - **Interfaz simple**: volante, pedales, palanca de cambios
+        - **Complejidad oculta**: motor, transmisión, sistema eléctrico
+        - **No necesitas saber**: cómo funciona la inyección de combustible
+        - **Solo necesitas**: acelerar, frenar, girar
+
+        **En programación:**
+        ```
+        // SIN abstracción - expone toda la complejidad
+        motor.activarBujia1()
+        motor.abrirValvulaAdmision2()
+        motor.inyectarCombustible()
+        motor.sincronizarPistones()
+        // ... 50 pasos más para "acelerar"
+
+        // CON abstracción - interfaz simple
+        vehiculo.acelerar(0.7)  // Simple y claro
+        ```
+
+        **Beneficios de la abstracción:**
+        1. **Simplicidad**: Interfaces fáciles de usar
+        2. **Mantenibilidad**: Cambios internos no afectan el uso
+        3. **Reutilización**: Código común se puede compartir
+        4. **Escalabilidad**: Fácil agregar nuevas implementaciones
+
+    - title: "Diferencia entre Abstracción y Encapsulamiento"
+      content: |-
+        Aunque relacionados, abstracción y encapsulamiento tienen propósitos diferentes:
+
+        **ABSTRACCIÓN:**
+        - **Enfoque**: QUÉ hace un objeto (interfaz externa)
+        - **Propósito**: Simplificar el uso ocultando complejidad
+        - **Herramientas**: Clases abstractas, interfaces
+        - **Resultado**: Interfaces simples y claras
+
+        **ENCAPSULAMIENTO:**
+        - **Enfoque**: CÓMO proteger los datos internos
+        - **Propósito**: Controlar acceso y mantener integridad
+        - **Herramientas**: Modificadores private, getters/setters
+        - **Resultado**: Datos protegidos y validados
+
+        **Ejemplo comparativo:**
+        ```
+        class ReproductorMusica {
+          // ENCAPSULAMIENTO - protege datos
+          private _volumen: decimal = 0.5
+          private _cancionActual: Cancion
+          private _bufferAudio: Buffer
+          
+          // ABSTRACCIÓN - interfaz simple
+          public reproducir(archivo: string): void {
+            // Oculta complejidad de:
+            // - Decodificación de audio
+            // - Manejo de buffers
+            // - Sincronización de threads
+            // - Control de hardware
+            this.cargarArchivo(archivo)
+            this.inicializarDecodificador()
+            this.comenzarReproduccion()
+          }
+          
+          // ENCAPSULAMIENTO - acceso controlado
+          public set volumen(nivel: decimal) {
+            if (nivel >= 0 && nivel <= 1) {
+              this._volumen = nivel
+              this.ajustarVolumenHardware()  // ABSTRACCIÓN
+            }
+          }
+        }
+
+        // USO: Simple por abstracción, seguro por encapsulamiento
+        reproductor = new ReproductorMusica()
+        reproductor.reproducir("cancion.mp3")  // Simple
+        reproductor.volumen = 0.8              // Controlado
+        ```
+
+        **Trabajo conjunto:**
+        - Abstracción simplifica QUÉ puedes hacer
+        - Encapsulamiento protege CÓMO se hace
+        - Juntos crean interfaces seguras y fáciles de usar
+
+    - title: "Clases Abstractas"
+      content: |-
+        Una clase abstracta es una clase que **no puede ser instanciada directamente** y sirve como plantilla para otras clases.
+
+        **Características de clases abstractas:**
+        - **No instanciables**: No se puede hacer `new ClaseAbstracta()`
+        - **Plantillas**: Definen estructura común para clases derivadas
+        - **Métodos mixtos**: Pueden tener métodos abstractos y concretos
+        - **Herencia**: Solo se usan mediante herencia
+        - **Constructores**: Pueden tener constructores para inicializar estado común
+
+        **Sintaxis:**
+        ```
+        abstract class NombreClase {
+          // Atributos comunes
+          protected atributo: tipo
+          
+          // Constructor común
+          constructor(parametros) {
+            // inicialización común
+          }
+          
+          // Métodos concretos (con implementación)
+          public metodoComun(): void {
+            // implementación compartida
+          }
+          
+          // Métodos abstractos (sin implementación)
+          public abstract metodoEspecifico(): tipo
+        }
+        ```
+
+        **Ejemplo práctico:**
+        ```
+        abstract class Vehiculo {
+          // ESTADO COMÚN - todos los vehículos lo tienen
+          protected marca: string
+          protected modelo: string
+          protected velocidadActual: decimal = 0
+          protected encendido: boolean = false
+          
+          constructor(marca: string, modelo: string) {
+            this.marca = marca
+            this.modelo = modelo
+          }
+          
+          // COMPORTAMIENTO COMÚN - implementación compartida
+          public encender(): void {
+            this.encendido = true
+            console.log(`${this.marca} ${this.modelo} encendido`)
+          }
+          
+          public apagar(): void {
+            this.encendido = false
+            this.velocidadActual = 0
+            console.log(`${this.marca} ${this.modelo} apagado`)
+          }
+          
+          public obtenerInfo(): string {
+            return `${this.marca} ${this.modelo}`
+          }
+          
+          // COMPORTAMIENTO ESPECÍFICO - cada tipo lo implementa diferente
+          public abstract acelerar(intensidad: decimal): void
+          public abstract frenar(): void
+          public abstract obtenerVelocidadMaxima(): entero
+          public abstract obtenerTipoMotor(): string
+        }
+
+        // ❌ ERROR - No se puede instanciar
+        // vehiculo = new Vehiculo("Toyota", "Genérico")  // Error!
+
+        // ✅ CORRECTO - Heredar e implementar
+        class Auto extends Vehiculo {
+          constructor(marca: string, modelo: string) {
+            super(marca, modelo)
+          }
+          
+          // IMPLEMENTACIÓN OBLIGATORIA de métodos abstractos
+          public acelerar(intensidad: decimal): void {
+            if (this.encendido) {
+              this.velocidadActual += intensidad * 15
+              console.log(`Auto acelerando: ${this.velocidadActual} km/h`)
+            }
+          }
+          
+          public frenar(): void {
+            this.velocidadActual = Math.max(0, this.velocidadActual - 10)
+            console.log(`Auto frenando: ${this.velocidadActual} km/h`)
+          }
+          
+          public obtenerVelocidadMaxima(): entero {
+            return 180
+          }
+          
+          public obtenerTipoMotor(): string {
+            return "Motor de combustión interna"
+          }
+        }
+        ```
+
+        **Cuándo usar clases abstractas:**
+        - Cuando tienes comportamiento común entre clases relacionadas
+        - Cuando quieres forzar cierta estructura en clases derivadas
+        - Cuando algunas operaciones son comunes y otras específicas
+        - Para implementar el patrón Template Method
+
+    - title: "Métodos Abstractos"
+      content: |-
+        Los métodos abstractos son métodos que **solo tienen declaración, sin implementación**.
+
+        **Características:**
+        - **Solo declaración**: No tienen cuerpo de método
+        - **Implementación obligatoria**: Las clases hijas DEBEN implementarlos
+        - **Contrato**: Define QUÉ debe hacer, no CÓMO
+        - **Polimorfismo**: Permite comportamiento específico por tipo
+        - **Solo en clases abstractas**: No pueden existir en clases concretas
+
+        **Propósito de métodos abstractos:**
+        ```
+        abstract class Animal {
+          protected nombre: string
+          
+          constructor(nombre: string) {
+            this.nombre = nombre
+          }
+          
+          // MÉTODO CONCRETO - comportamiento común
+          public dormir(): void {
+            console.log(`${this.nombre} está durmiendo`)
+          }
+          
+          // MÉTODOS ABSTRACTOS - comportamiento específico
+          public abstract hacerSonido(): void      // Cada animal suena diferente
+          public abstract moverse(): void          // Cada animal se mueve diferente
+          public abstract obtenerTipo(): string    // Cada animal es de tipo diferente
+        }
+
+        // IMPLEMENTACIONES ESPECÍFICAS
+        class Perro extends Animal {
+          constructor(nombre: string) {
+            super(nombre)
+          }
+          
+          // IMPLEMENTACIÓN OBLIGATORIA
+          public hacerSonido(): void {
+            console.log(`${this.nombre} hace: ¡Guau guau!`)
+          }
+          
+          public moverse(): void {
+            console.log(`${this.nombre} corre con cuatro patas`)
+          }
+          
+          public obtenerTipo(): string {
+            return "Mamífero doméstico"
+          }
+          
+          // MÉTODO ESPECÍFICO del perro
+          public buscarPelota(): void {
+            console.log(`${this.nombre} busca la pelota`)
+          }
+        }
+
+        class Pajaro extends Animal {
+          constructor(nombre: string) {
+            super(nombre)
+          }
+          
+          // IMPLEMENTACIÓN DIFERENTE
+          public hacerSonido(): void {
+            console.log(`${this.nombre} hace: ¡Pío pío!`)
+          }
+          
+          public moverse(): void {
+            console.log(`${this.nombre} vuela con sus alas`)
+          }
+          
+          public obtenerTipo(): string {
+            return "Ave"
+          }
+          
+          // MÉTODO ESPECÍFICO del pájaro
+          public construirNido(): void {
+            console.log(`${this.nombre} construye un nido`)
+          }
+        }
+
+        // USO POLIMÓRFICO
+        animales: Animal[] = [
+          new Perro("Rex"),
+          new Pajaro("Tweety")
+        ]
+
+        for (animal of animales) {
+          animal.dormir()        // Método común
+          animal.hacerSonido()   // Método específico
+          animal.moverse()       // Método específico
+          console.log(`Tipo: ${animal.obtenerTipo()}`)
+        }
+        ```
+
+        **Ventajas de métodos abstractos:**
+        1. **Garantizan interfaz común**: Todas las clases hijas tendrán estos métodos
+        2. **Fuerzan implementación**: No se puede heredar sin implementar
+        3. **Permiten polimorfismo**: Mismo código, comportamiento diferente
+        4. **Documentan contratos**: Definen qué debe hacer cada implementación
+
+    - title: "Interfaces: Contratos de Comportamiento"
+      content: |-
+        Una interfaz es un **contrato** que define qué métodos debe implementar una clase, sin especificar cómo.
+
+        **Características de interfaces:**
+        - **Solo declaraciones**: No contienen implementación
+        - **Contratos**: Definen QUÉ puede hacer un objeto
+        - **Múltiples implementaciones**: Una clase puede implementar varias interfaces
+        - **Flexibilidad**: No requieren herencia
+        - **Polimorfismo**: Permiten tratar objetos diferentes de manera uniforme
+
+        **Diferencias entre interfaces y clases abstractas:**
+
+        | **Interfaces** | **Clases Abstractas** |
+        |----------------|------------------------|
+        | Solo declaraciones | Métodos concretos y abstractos |
+        | Sin constructores | Pueden tener constructores |
+        | Múltiple implementación | Solo herencia simple |
+        | Sin estado interno | Pueden tener atributos |
+        | Contrato puro | Plantilla con funcionalidad |
+
+        **Ejemplo de interfaces:**
+        ```
+        // INTERFACES - contratos de comportamiento
+        interface Volador {
+          void volar(altitud: decimal): void
+          void aterrizar(): void
+          decimal obtenerAltitudMaxima(): decimal
+        }
+
+        interface Nadador {
+          void nadar(profundidad: decimal): void
+          void sumergirse(): void
+          decimal obtenerProfundidadMaxima(): decimal
+        }
+
+        interface Caminante {
+          void caminar(velocidad: decimal): void
+          void correr(): void
+          decimal obtenerVelocidadMaxima(): decimal
+        }
+
+        // CLASE que implementa UNA interfaz
+        class Avion implements Volador {
+          private altitudActual: decimal = 0
+          
+          public volar(altitud: decimal): void {
+            this.altitudActual = altitud
+            console.log(`Avión volando a ${altitud} metros`)
+          }
+          
+          public aterrizar(): void {
+            this.altitudActual = 0
+            console.log("Avión aterrizando")
+          }
+          
+          public obtenerAltitudMaxima(): decimal {
+            return 12000
+          }
+        }
+
+        // CLASE que implementa MÚLTIPLES interfaces
+        class Pato implements Volador, Nadador, Caminante {
+          // Debe implementar TODOS los métodos de TODAS las interfaces
+          
+          // De Volador
+          public volar(altitud: decimal): void {
+            console.log(`Pato volando a ${altitud} metros`)
+          }
+          
+          public aterrizar(): void {
+            console.log("Pato aterrizando en el agua")
+          }
+          
+          public obtenerAltitudMaxima(): decimal {
+            return 1000
+          }
+          
+          // De Nadador
+          public nadar(profundidad: decimal): void {
+            console.log(`Pato nadando a ${profundidad} metros`)
+          }
+          
+          public sumergirse(): void {
+            console.log("Pato sumergiéndose")
+          }
+          
+          public obtenerProfundidadMaxima(): decimal {
+            return 3
+          }
+          
+          // De Caminante
+          public caminar(velocidad: decimal): void {
+            console.log(`Pato caminando a ${velocidad} km/h`)
+          }
+          
+          public correr(): void {
+            console.log("Pato corriendo")
+          }
+          
+          public obtenerVelocidadMaxima(): decimal {
+            return 5
+          }
+        }
+
+        // USO POLIMÓRFICO con diferentes interfaces
+        voladores: Volador[] = [new Avion(), new Pato()]
+        for (volador of voladores) {
+          volador.volar(500)
+        }
+
+        nadadores: Nadador[] = [new Pato()]
+        for (nadador of nadadores) {
+          nadador.nadar(2)
+        }
+        ```
+
+        **Ventajas de las interfaces:**
+        1. **Flexibilidad**: No limitan la jerarquía de herencia
+        2. **Contratos claros**: Definen exactamente qué debe implementarse
+        3. **Múltiple implementación**: Una clase puede "ser" muchas cosas
+        4. **Testing**: Fácil crear mocks e implementaciones de prueba
+        5. **Evolución**: Fácil agregar nuevas capacidades
+
+    - title: "Ejemplo Práctico: Sistema de Vehículos"
+      content: |-
+        **Diseño del sistema:**
+        Vamos a crear un sistema que demuestre abstracción, clases abstractas e interfaces trabajando juntos.
+
+        ```
+        // INTERFACES para capacidades específicas
+        interface Electrico {
+          void cargarBateria(tiempo: entero): void
+          decimal obtenerNivelBateria(): decimal
+          entero obtenerAutonomia(): entero
+        }
+
+        interface GPS {
+          void establecerDestino(ubicacion: string): void
+          string obtenerRutaActual(): string
+          decimal calcularDistancia(destino: string): decimal
+        }
+
+        interface Deportivo {
+          void activarModoDeportivo(): void
+          void desactivarModoDeportivo(): void
+          boolean esModoDeportivoActivo(): boolean
+        }
+
+        // CLASE ABSTRACTA base con comportamiento común
+        abstract class Vehiculo {
+          // ESTADO COMÚN
+          protected marca: string
+          protected modelo: string
+          protected velocidadActual: decimal = 0
+          protected encendido: boolean = false
+          
+          constructor(marca: string, modelo: string) {
+            this.marca = marca
+            this.modelo = modelo
+          }
+          
+          // MÉTODOS CONCRETOS - comportamiento común
+          public encender(): void {
+            this.encendido = true
+            console.log(`${this.obtenerInfo()} encendido`)
+          }
+          
+          public apagar(): void {
+            this.encendido = false
+            this.velocidadActual = 0
+            console.log(`${this.obtenerInfo()} apagado`)
+          }
+          
+          public obtenerInfo(): string {
+            return `${this.marca} ${this.modelo}`
+          }
+          
+          public obtenerVelocidad(): decimal {
+            return this.velocidadActual
+          }
+          
+          // MÉTODOS ABSTRACTOS - cada tipo los implementa diferente
+          public abstract acelerar(intensidad: decimal): void
+          public abstract frenar(): void
+          public abstract obtenerVelocidadMaxima(): entero
+          public abstract obtenerTipoCombustible(): string
+          public abstract obtenerConsumo(): string
+        }
+
+        // IMPLEMENTACIÓN: Auto tradicional
+        class Auto extends Vehiculo {
+          private combustible: decimal = 50
+          
+          constructor(marca: string, modelo: string) {
+            super(marca, modelo)
+          }
+          
+          public acelerar(intensidad: decimal): void {
+            if (this.encendido && this.combustible > 0) {
+              this.velocidadActual += intensidad * 15
+              this.combustible -= intensidad * 0.1
+              console.log(`Auto acelerando: ${this.velocidadActual} km/h`)
+            }
+          }
+          
+          public frenar(): void {
+            this.velocidadActual = Math.max(0, this.velocidadActual - 10)
+            console.log(`Auto frenando: ${this.velocidadActual} km/h`)
+          }
+          
+          public obtenerVelocidadMaxima(): entero {
+            return 180
+          }
+          
+          public obtenerTipoCombustible(): string {
+            return "Gasolina"
+          }
+          
+          public obtenerConsumo(): string {
+            return "8L/100km"
+          }
+          
+          public recargarCombustible(litros: decimal): void {
+            this.combustible += litros
+            console.log(`Combustible: ${this.combustible}L`)
+          }
+        }
+
+        // IMPLEMENTACIÓN: Auto deportivo con múltiples interfaces
+        class AutoDeportivo extends Vehiculo implements Deportivo, GPS {
+          private combustible: decimal = 60
+          private modoDeportivo: boolean = false
+          private destinoGPS: string = ""
+          
+          constructor(marca: string, modelo: string) {
+            super(marca, modelo)
+          }
+          
+          // IMPLEMENTACIÓN de métodos abstractos
+          public acelerar(intensidad: decimal): void {
+            if (this.encendido && this.combustible > 0) {
+              let factor = this.modoDeportivo ? 25 : 18  // Más potencia en modo deportivo
+              this.velocidadActual += intensidad * factor
+              this.combustible -= intensidad * (this.modoDeportivo ? 0.15 : 0.1)
+              console.log(`Auto deportivo acelerando: ${this.velocidadActual} km/h`)
+            }
+          }
+          
+          public frenar(): void {
+            let factor = this.modoDeportivo ? 15 : 12  // Mejor frenado en modo deportivo
+            this.velocidadActual = Math.max(0, this.velocidadActual - factor)
+            console.log(`Auto deportivo frenando: ${this.velocidadActual} km/h`)
+          }
+          
+          public obtenerVelocidadMaxima(): entero {
+            return this.modoDeportivo ? 250 : 200
+          }
+          
+          public obtenerTipoCombustible(): string {
+            return "Gasolina Premium"
+          }
+          
+          public obtenerConsumo(): string {
+            return this.modoDeportivo ? "12L/100km" : "9L/100km"
+          }
+          
+          // IMPLEMENTACIÓN de interfaz Deportivo
+          public activarModoDeportivo(): void {
+            this.modoDeportivo = true
+            console.log("🏎️ Modo deportivo ACTIVADO")
+          }
+          
+          public desactivarModoDeportivo(): void {
+            this.modoDeportivo = false
+            console.log("🚗 Modo deportivo DESACTIVADO")
+          }
+          
+          public esModoDeportivoActivo(): boolean {
+            return this.modoDeportivo
+          }
+          
+          // IMPLEMENTACIÓN de interfaz GPS
+          public establecerDestino(ubicacion: string): void {
+            this.destinoGPS = ubicacion
+            console.log(`📍 Destino establecido: ${ubicacion}`)
+          }
+          
+          public obtenerRutaActual(): string {
+            return `Ruta hacia ${this.destinoGPS}`
+          }
+          
+          public calcularDistancia(destino: string): decimal {
+            return Math.random() * 100 + 10  // Simulación
+          }
+        }
+
+        // IMPLEMENTACIÓN: Auto eléctrico
+        class AutoElectrico extends Vehiculo implements Electrico, GPS {
+          private bateria: decimal = 100  // porcentaje
+          private destinoGPS: string = ""
+          
+          constructor(marca: string, modelo: string) {
+            super(marca, modelo)
+          }
+          
+          // IMPLEMENTACIÓN específica para eléctrico
+          public acelerar(intensidad: decimal): void {
+            if (this.encendido && this.bateria > 5) {
+              this.velocidadActual += intensidad * 20  // Torque instantáneo
+              this.bateria -= intensidad * 0.1
+              console.log(`Auto eléctrico acelerando: ${this.velocidadActual} km/h`)
+            }
+          }
+          
+          public frenar(): void {
+            // Frenado regenerativo
+            this.velocidadActual = Math.max(0, this.velocidadActual - 12)
+            this.bateria = Math.min(100, this.bateria + 0.2)  // Recupera energía
+            console.log(`Auto eléctrico frenando: ${this.velocidadActual} km/h (energía recuperada)`)
+          }
+          
+          public obtenerVelocidadMaxima(): entero {
+            return 200
+          }
+          
+          public obtenerTipoCombustible(): string {
+            return "Electricidad"
+          }
+          
+          public obtenerConsumo(): string {
+            return "15kWh/100km"
+          }
+          
+          // IMPLEMENTACIÓN de interfaz Electrico
+          public cargarBateria(tiempo: entero): void {
+            this.bateria = Math.min(100, this.bateria + tiempo * 8)
+            console.log(`🔋 Batería cargada: ${this.bateria}%`)
+          }
+          
+          public obtenerNivelBateria(): decimal {
+            return this.bateria
+          }
+          
+          public obtenerAutonomia(): entero {
+            return Math.floor(this.bateria * 4)  // 4km por % de batería
+          }
+          
+          // IMPLEMENTACIÓN de interfaz GPS
+          public establecerDestino(ubicacion: string): void {
+            this.destinoGPS = ubicacion
+            console.log(`📍 Destino establecido: ${ubicacion}`)
+          }
+          
+          public obtenerRutaActual(): string {
+            return `Ruta ecológica hacia ${this.destinoGPS}`
+          }
+          
+          public calcularDistancia(destino: string): decimal {
+            return Math.random() * 100 + 10
+          }
+        }
+
+        // IMPLEMENTACIÓN: Moto
+        class Moto extends Vehiculo {
+          private combustible: decimal = 15
+          
+          constructor(marca: string, modelo: string) {
+            super(marca, modelo)
+          }
+          
+          public acelerar(intensidad: decimal): void {
+            if (this.encendido && this.combustible > 0) {
+              this.velocidadActual += intensidad * 30  // Más ágil
+              this.combustible -= intensidad * 0.05   // Más eficiente
+              console.log(`Moto acelerando: ${this.velocidadActual} km/h`)
+            }
+          }
+          
+          public frenar(): void {
+            this.velocidadActual = Math.max(0, this.velocidadActual - 20)
+            console.log(`Moto frenando: ${this.velocidadActual} km/h`)
+          }
+          
+          public obtenerVelocidadMaxima(): entero {
+            return 220
+          }
+          
+          public obtenerTipoCombustible(): string {
+            return "Gasolina"
+          }
+          
+          public obtenerConsumo(): string {
+            return "3L/100km"
+          }
+          
+          public hacerCaballito(): void {
+            if (this.velocidadActual > 30) {
+              console.log("🏍️ ¡Haciendo caballito!")
+            }
+          }
+        }
+
+        // DEMOSTRACIÓN DEL SISTEMA COMPLETO
+        console.log("=== CREACIÓN DE VEHÍCULOS ===")
+        vehiculos: Vehiculo[] = [
+          new Auto("Toyota", "Corolla"),
+          new AutoDeportivo("Ferrari", "F8"),
+          new AutoElectrico("Tesla", "Model S"),
+          new Moto("Yamaha", "R1")
+        ]
+
+        console.log("=== PRUEBA GENERAL (Abstracción) ===")
+        for (vehiculo of vehiculos) {
+          vehiculo.encender()
+          vehiculo.acelerar(0.5)
+          console.log(`Velocidad máxima: ${vehiculo.obtenerVelocidadMaxima()} km/h`)
+          console.log(`Combustible: ${vehiculo.obtenerTipoCombustible()}`)
+          console.log(`Consumo: ${vehiculo.obtenerConsumo()}`)
+          vehiculo.frenar()
+          console.log("---")
+        }
+
+        console.log("=== PRUEBA DE VEHÍCULOS DEPORTIVOS ===")
+        for (vehiculo of vehiculos) {
+          if (vehiculo instanceof AutoDeportivo) {
+            let deportivo = vehiculo as Deportivo
+            deportivo.activarModoDeportivo()
+            vehiculo.acelerar(0.8)
+            console.log(`Modo deportivo: ${deportivo.esModoDeportivoActivo()}`)
+            deportivo.desactivarModoDeportivo()
+          }
+        }
+
+        console.log("=== PRUEBA DE VEHÍCULOS ELÉCTRICOS ===")
+        for (vehiculo of vehiculos) {
+          if (vehiculo instanceof AutoElectrico) {
+            let electrico = vehiculo as Electrico
+            console.log(`Batería: ${electrico.obtenerNivelBateria()}%`)
+            console.log(`Autonomía: ${electrico.obtenerAutonomia()} km`)
+            electrico.cargarBateria(5)
+          }
+        }
+
+        console.log("=== PRUEBA DE GPS ===")
+        vehiculosGPS: GPS[] = []
+        for (vehiculo of vehiculos) {
+          if (vehiculo instanceof AutoDeportivo || vehiculo instanceof AutoElectrico) {
+            vehiculosGPS.push(vehiculo as GPS)
+          }
+        }
+
+        for (gps of vehiculosGPS) {
+          gps.establecerDestino("Centro Comercial")
+          console.log(`Ruta: ${gps.obtenerRutaActual()}`)
+          console.log(`Distancia: ${gps.calcularDistancia("Centro Comercial")} km`)
+        }
+        ```
+
+        **Beneficios demostrados:**
+        1. **Abstracción**: Interfaz común para todos los vehículos
+        2. **Clases abstractas**: Comportamiento común reutilizado
+        3. **Métodos abstractos**: Comportamientos específicos garantizados
+        4. **Interfaces**: Capacidades opcionales múltiples
+        5. **Polimorfismo**: Mismo código, comportamientos diferentes
+
+# Ejercicios interactivos
+exercises:
+  - id: "ex1"
+    type: "code_writing"
+    title: "Diseñar clase abstracta y implementaciones"
+    instruction: |-
+      Crea una clase abstracta `Instrumento` y dos implementaciones `Piano` y `Guitarra`:
+      - Clase abstracta con atributos comunes: nombre, marca
+      - Método concreto: mostrarInfo()
+      - Métodos abstractos: tocar(), afinar()
+    
+    template: |-
+      ______ class Instrumento {
+        ______ nombre: string
+        ______ marca: string
+        
+        constructor(nombre: string, marca: string) {
+          ____________
+          ____________
+        }
+        
+        public mostrarInfo(): string {
+          return ____________
+        }
+        
+        public ______ tocar(): void
+        public ______ afinar(): void
+      }
+      
+      class Piano ______ Instrumento {
+        public tocar(): void {
+          ____________
+        }
+        
+        public afinar(): void {
+          ____________
+        }
+      }
+    
+    solution: |-
+      abstract class Instrumento {
+        protected nombre: string
+        protected marca: string
+        
+        constructor(nombre: string, marca: string) {
+          this.nombre = nombre
+          this.marca = marca
+        }
+        
+        public mostrarInfo(): string {
+          return `${this.nombre} - ${this.marca}`
+        }
+        
+        public abstract tocar(): void
+        public abstract afinar(): void
+      }
+      
+      class Piano extends Instrumento {
+        constructor(marca: string) {
+          super("Piano", marca)
+        }
+        
+        public tocar(): void {
+          console.log("Tocando melodía en el piano")
+        }
+        
+        public afinar(): void {
+          console.log("Afinando las cuerdas del piano")
+        }
+      }
+      
+      class Guitarra extends Instrumento {
+        constructor(marca: string) {
+          super("Guitarra", marca)
+        }
+        
+        public tocar(): void {
+          console.log("Tocando acordes en la guitarra")
+        }
+        
+        public afinar(): void {
+          console.log("Afinando las 6 cuerdas de la guitarra")
+        }
+      }
+    
+    validation_criteria:
+      - "Clase marcada como abstract"
+      - "Métodos marcados como abstract correctamente"
+      - "Implementación obligatoria en clases derivadas"
+      - "Uso correcto de extends"
+      - "Constructor llama a super()"
+
+  - id: "ex2"
+    type: "multiple_choice"
+    title: "Identificar características de abstracción"
+    instruction: |-
+      ¿Cuál es la principal diferencia entre una clase abstracta y una interfaz?
+    
+    options:
+      - text: "Las clases abstractas son más rápidas"
+        explanation: "La velocidad no está relacionada con abstracción vs interfaces"
+      - text: "Las clases abstractas pueden tener métodos concretos e implementación"
+        correct: true
+        explanation: "Las clases abstractas pueden combinar métodos abstractos y concretos"
+      - text: "Las interfaces pueden tener constructores"
+        explanation: "Las interfaces no pueden tener constructores"
+      - text: "No hay diferencia práctica entre ambas"
+        explanation: "Hay diferencias importantes en capacidades y uso"
+
+  - id: "ex3"
+    type: "code_analysis"
+    title: "Analizar implementación de interfaz"
+    instruction: |-
+      Analiza este código:
+      
+      ```
+      interface Volador {
+        void volar(): void
+        void aterrizar(): void
+      }
+      
+      class Avion implements Volador {
+        public volar(): void {
+          console.log("Avión volando")
+        }
+        // ¿Qué falta?
+      }
+      ```
+    
+    options:
+      - text: "Falta un constructor"
+        explanation: "Los constructores no son obligatorios en implementaciones de interfaces"
+      - text: "Falta implementar el método aterrizar()"
+        correct: true
+      - text: "Falta la palabra 'extends'"
+        explanation: "Para interfaces se usa 'implements', no 'extends'"
+      - text: "No falta nada"
+        explanation: "Falta implementar todos los métodos de la interfaz"
+    
+    explanation: "Cuando una clase implementa una interfaz, debe implementar TODOS los métodos declarados en ella"
+
+# Evaluación del módulo
+evaluation:
+  questions:
+    - id: "q1"
+      type: "multiple_choice"
+      question: "¿Qué es la abstracción en programación orientada a objetos?"
+      options:
+        - text: "El proceso de crear múltiples objetos de una clase"
+        - text: "La ocultación de detalles complejos y exposición solo de lo esencial"
+          correct: true
+        - text: "La herencia de propiedades de una clase padre"
+        - text: "La capacidad de cambiar el comportamiento de un método"
+      explanation: "La abstracción oculta la complejidad de implementación y expone solo las características esenciales."
+
+    - id: "q2"
+      type: "multiple_choice"
+      question: "¿Cuál es la principal diferencia entre abstracción y encapsulamiento?"
+      options:
+        - text: "No hay diferencia, son lo mismo"
+        - text: "Abstracción oculta complejidad, encapsulamiento protege datos"
+          correct: true
+        - text: "Encapsulamiento es para métodos, abstracción para atributos"
+        - text: "Abstracción es más rápida que encapsulamiento"
+      explanation: "Abstracción se enfoca en simplificar interfaces, encapsulamiento en proteger y controlar datos."
+
+    - id: "q3"
+      type: "multiple_choice"
+      question: "¿Cuál es la característica principal de una clase abstracta?"
+      options:
+        - text: "No puede tener constructores"
+        - text: "Todos sus métodos deben ser abstractos"
+        - text: "No puede ser instanciada directamente, solo heredada"
+          correct: true
+        - text: "Solo puede tener métodos privados"
+      explanation: "Las clases abstractas sirven como plantillas y no se pueden instanciar directamente."
+
+    - id: "q4"
+      type: "multiple_choice"
+      question: "¿Qué caracteriza a un método abstracto?"
+      options:
+        - text: "Tiene implementación pero no se puede llamar"
+        - text: "Solo tiene la declaración, sin implementación"
+          correct: true
+        - text: "Es siempre privado"
+        - text: "No puede recibir parámetros"
+      explanation: "Los métodos abstractos solo tienen declaración y deben ser implementados por clases derivadas."
+
+    - id: "q5"
+      type: "multiple_choice"
+      question: "¿Qué representa una interfaz en programación orientada a objetos?"
+      options:
+        - text: "Una clase que no puede heredarse"
+        - text: "Un contrato que define qué métodos debe implementar una clase"
+          correct: true
+        - text: "Una clase con todos los métodos privados"
+        - text: "Una forma de crear objetos más rápido"
+      explanation: "Las interfaces definen contratos de comportamiento que las clases deben cumplir."
+
+    - id: "q6"
+      type: "code_analysis"
+      question: |-
+        Analiza este código:
+        
+        ```
+        abstract class Vehiculo {
+          abstract void acelerar();
+          
+          void encender() {
+            console.log("Vehículo encendido");
+          }
+        }
+        ```
+        
+        ¿Qué es correcto sobre esta clase?
+      options:
+        - text: "Se puede instanciar directamente"
+        - text: "Todos los métodos son abstractos"
+        - text: "Tiene métodos abstractos y concretos"
+          correct: true
+        - text: "No puede ser heredada"
+      explanation: "Esta clase abstracta combina un método abstracto (acelerar) y uno concreto (encender)."
+
+    - id: "q7"
+      type: "code_writing"
+      question: |-
+        ¿Qué falta en esta implementación?
+        
+        ```
+        interface Volador {
+          void volar();
+          void aterrizar();
+        }
+        
+        class Avion implements Volador {
+          void volar() {
+            console.log("Avión volando");
+          }
+          // ¿Qué falta?
+        }
+        ```
+      options:
+        - text: "Un constructor"
+        - text: "Métodos privados"
+        - text: "La implementación del método aterrizar()"
+          correct: true
+        - text: "Atributos públicos"
+      explanation: "Al implementar una interfaz, se deben implementar TODOS los métodos declarados en ella."
+
+    - id: "q8"
+      type: "multiple_choice"
+      question: "¿Qué debe hacer una clase que hereda de una clase abstracta?"
+      options:
+        - text: "Implementar todos los métodos abstractos"
+          correct: true
+        - text: "Hacer todos sus métodos abstractos también"
+        - text: "No puede tener constructores"
+        - text: "Debe ser abstracta también"
+      explanation: "Las clases que heredan de una abstracta deben implementar todos los métodos abstractos."
+
+    - id: "q9"
+      type: "code_analysis"
+      question: |-
+        Completa la implementación:
+        
+        ```
+        abstract class Vehiculo {
+          abstract void acelerar();
+        }
+        
+        class Auto extends Vehiculo {
+          _____ void acelerar() {
+            console.log("Auto acelerando");
+          }
+        }
+        ```
+      options:
+        - text: "abstract"
+        - text: "override"
+          correct: true
+        - text: "private"
+        - text: "static"
+      explanation: "Se usa 'override' para indicar que se está implementando un método abstracto de la clase padre."
+
+    - id: "q10"
+      type: "multiple_choice"
+      question: "¿Cuál NO es una ventaja de la abstracción?"
+      options:
+        - text: "Simplifica interfaces complejas"
+        - text: "Facilita el mantenimiento del código"
+        - text: "Permite polimorfismo"
+        - text: "Hace que el código sea más rápido"
+          correct: true
+      explanation: "La abstracción mejora diseño y mantenibilidad, pero no necesariamente la velocidad de ejecución."
+
+    - id: "q11"
+      type: "multiple_choice"
+      question: "¿Puede una clase implementar múltiples interfaces?"
+      options:
+        - text: "No, solo puede implementar una interfaz"
+        - text: "Sí, puede implementar múltiples interfaces"
+          correct: true
+        - text: "Solo si las interfaces no tienen métodos"
+        - text: "Depende del lenguaje de programación"
+      explanation: "Una de las ventajas de las interfaces es que una clase puede implementar múltiples interfaces."
+
+    - id: "q12"
+      type: "practical_application"
+      question: |-
+        ¿Cuál es la mejor estructura para un sistema Vehiculo → Auto, Moto?
+      options:
+        - text: "Vehiculo como clase normal, Auto y Moto independientes"
+        - text: "Vehiculo como interfaz, Auto y Moto implementan"
+        - text: "Vehiculo como clase abstracta, Auto y Moto heredan"
+          correct: true
+        - text: "Auto y Moto como clases abstractas"
+      explanation: "Vehiculo como clase abstracta permite compartir código común y forzar implementación específica."
+
+# Recursos adicionales
+resources:
+  - title: "Principios de diseño con abstracción"
+    content: |-
+      - Identificar comportamientos comunes para clases abstractas
+      - Definir métodos abstractos para comportamientos específicos
+      - Usar interfaces para capacidades opcionales o múltiples
+      - Separar QUÉ hace algo de CÓMO lo hace
+      - Diseñar interfaces estables y evolutivas
+      - Documentar contratos e interfaces claramente
+  
+  - title: "Cuándo usar clases abstractas vs interfaces"
+    content: |-
+      - Clase abstracta: Cuando hay código común y relación "es-un"
+      - Interfaz: Cuando defines capacidades y relación "puede-hacer"
+      - Clase abstracta: Para jerarquías estables con comportamiento compartido
+      - Interfaz: Para contratos flexibles e implementación múltiple
+      - Combinación: Usar ambos para máxima flexibilidad
+  
+  - title: "Patrones comunes con abstracción"
+    content: |-
+      - Template Method: Clase abstracta define algoritmo, métodos específicos
+      - Strategy: Interfaces para diferentes algoritmos intercambiables
+      - Factory Method: Métodos abstractos para crear objetos específicos
+      - Observer: Interfaces para notificación de eventos
+      - Command: Interfaces para encapsular operaciones
+
+# Configuración de evaluación
+assessment_config:
+  passing_score: 75
+  max_attempts: 3
+  time_limit_minutes: 70
+  question_order: "random"
+  show_correct_answers: true
+  immediate_feedback: true

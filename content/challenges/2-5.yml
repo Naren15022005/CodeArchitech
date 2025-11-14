@@ -1,0 +1,809 @@
+id: "2-5"
+type: "theory_and_practice"
+difficulty: 4
+baseXp: 50
+tags:
+  - oop
+  - inheritance
+  - extends
+  - super
+  - override
+  - polymorphism
+  - class-hierarchy
+
+# Contenido teórico del módulo
+content:
+  introduction: |-
+    La herencia es uno de los pilares fundamentales de la programación orientada a objetos. Permite que una clase adquiera propiedades y métodos de otra clase, estableciendo relaciones "es-un" y facilitando la reutilización de código.
+
+  sections:
+    - title: "Concepto de Herencia"
+      content: |-
+        **¿Qué es la herencia?**
+        La herencia es un mecanismo que permite:
+        - **Reutilizar código**: Evitar duplicación escribiendo funcionalidad común una vez
+        - **Especializar comportamiento**: Crear versiones específicas de clases generales
+        - **Establecer jerarquías**: Organizar clases de general a específico
+        - **Facilitar polimorfismo**: Tratar objetos diferentes de manera uniforme
+
+        **Relación "es-un":**
+        La herencia debe representar una relación "es-un" verdadera:
+        - Un Perro **es un** Animal (✓ correcto)
+        - Un Auto **es un** Vehículo (✓ correcto)
+        - Un Estudiante **es una** Persona (✓ correcto)
+        - Un Auto **es un** Motor (✗ incorrecto - es composición)
+
+        **Terminología:**
+        - **Clase base/padre/superclase**: La clase de la cual se hereda
+        - **Clase derivada/hija/subclase**: La clase que hereda
+
+    - title: "Sintaxis de Herencia"
+      content: |-
+        **Declaración básica:**
+        ```
+        class ClasePadre {
+          // propiedades y métodos comunes
+        }
+
+        class ClaseHija extends ClasePadre {
+          // propiedades y métodos específicos
+          // + propiedades y métodos heredados
+        }
+        ```
+
+        **Ejemplo fundamental:**
+        ```
+        class Animal {
+          protected nombre: string
+          protected edad: entero
+          
+          constructor(nombre: string, edad: entero) {
+            this.nombre = nombre
+            this.edad = edad
+          }
+          
+          public comer(): void {
+            console.log(`${this.nombre} está comiendo`)
+          }
+          
+          public dormir(): void {
+            console.log(`${this.nombre} está durmiendo`)
+          }
+        }
+
+        class Perro extends Animal {
+          private raza: string
+          
+          constructor(nombre: string, edad: entero, raza: string) {
+            super(nombre, edad)  // Llamar constructor padre
+            this.raza = raza
+          }
+          
+          public ladrar(): void {
+            console.log(`${this.nombre} ladra: ¡Guau!`)
+          }
+        }
+        ```
+
+        **Características heredadas:**
+        - **Atributos protected y public**: Se heredan automáticamente
+        - **Métodos public y protected**: Disponibles en clase hija
+        - **Atributos private**: NO se heredan (solo accesibles en clase padre)
+
+    - title: "Sobrescritura de Métodos (Override)"
+      content: |-
+        **¿Qué es la sobrescritura?**
+        La sobrescritura permite que una clase hija redefina un método heredado para proporcionar comportamiento específico.
+
+        **Reglas de sobrescritura:**
+        - **Misma firma**: Mismo nombre, parámetros y tipo de retorno
+        - **Anotación @override**: Recomendada para claridad (opcional en algunos lenguajes)
+        - **Accesibilidad**: No puede reducir la visibilidad del método padre
+
+        **Ejemplo de sobrescritura:**
+        ```
+        class Animal {
+          public hacerSonido(): void {
+            console.log("El animal hace un sonido")
+          }
+          
+          public moverse(): void {
+            console.log("El animal se mueve")
+          }
+        }
+
+        class Perro extends Animal {
+          @override
+          public hacerSonido(): void {
+            console.log("¡Guau guau!")  // Comportamiento específico
+          }
+          
+          @override
+          public moverse(): void {
+            console.log("El perro corre con cuatro patas")
+          }
+        }
+
+        class Gato extends Animal {
+          @override
+          public hacerSonido(): void {
+            console.log("¡Miau miau!")  // Comportamiento diferente
+          }
+          
+          @override
+          public moverse(): void {
+            console.log("El gato camina sigilosamente")
+          }
+        }
+        ```
+
+        **Beneficios de la sobrescritura:**
+        - **Polimorfismo**: Mismo código, comportamiento diferente
+        - **Especialización**: Implementación específica por tipo
+        - **Flexibilidad**: Cambiar comportamiento sin modificar código existente
+
+    - title: "Uso de super"
+      content: |-
+        **La palabra clave super permite:**
+        - **super()**: Llamar al constructor de la clase padre
+        - **super.metodo()**: Acceder a métodos de la clase padre
+        - **Extender funcionalidad**: Aprovechar código padre y agregar específico
+
+        **super en constructores:**
+        ```
+        class Vehiculo {
+          protected marca: string
+          protected modelo: string
+          
+          constructor(marca: string, modelo: string) {
+            this.marca = marca
+            this.modelo = modelo
+            console.log(`Vehículo ${marca} ${modelo} creado`)
+          }
+        }
+
+        class Auto extends Vehiculo {
+          private puertas: entero
+          
+          constructor(marca: string, modelo: string, puertas: entero) {
+            super(marca, modelo)  // OBLIGATORIO llamar constructor padre
+            this.puertas = puertas
+            console.log(`Auto con ${puertas} puertas configurado`)
+          }
+        }
+        ```
+
+        **super en métodos - Extender comportamiento:**
+        ```
+        class Vehiculo {
+          protected velocidad: decimal = 0
+          
+          public acelerar(incremento: decimal): void {
+            this.velocidad += incremento
+            console.log(`Velocidad: ${this.velocidad} km/h`)
+          }
+        }
+
+        class Auto extends Vehiculo {
+          @override
+          public acelerar(incremento: decimal): void {
+            console.log("Auto preparándose para acelerar...")
+            super.acelerar(incremento)  // Ejecutar lógica padre
+            
+            if (this.velocidad > 100) {
+              console.log("⚠️ Velocidad alta detectada")
+            }
+          }
+        }
+        ```
+
+        **Cuándo usar super:**
+        - **Constructores**: Siempre cuando la clase padre tiene constructor con parámetros
+        - **Extender funcionalidad**: Cuando quieres mantener comportamiento padre + agregar específico
+        - **Reutilizar lógica**: Evitar duplicar código que ya existe en la clase padre
+
+    - title: "Jerarquías de Clases"
+      content: |-
+        **Diseño de jerarquías efectivas:**
+        Las jerarquías deben seguir principios lógicos y ser fáciles de entender y mantener.
+
+        **Principios de buenas jerarquías:**
+        - **De general a específico**: Cada nivel agrega más especialización
+        - **Máximo 4-5 niveles**: Evitar jerarquías muy profundas
+        - **Relación "es-un" válida**: En todos los niveles
+        - **Responsabilidad clara**: Cada clase tiene un propósito específico
+
+        **Ejemplo de jerarquía bien diseñada:**
+        ```
+        SerVivo
+        ├── Animal
+        │   ├── Mamífero
+        │   │   ├── Perro
+        │   │   └── Gato
+        │   └── Ave
+        │       ├── Águila
+        │       └── Canario
+        └── Planta
+            ├── Árbol
+            └── Flor
+        ```
+
+        **Implementación de jerarquía:**
+        ```
+        abstract class SerVivo {
+          protected edad: entero
+          
+          constructor(edad: entero) {
+            this.edad = edad
+          }
+          
+          public crecer(): void {
+            this.edad++
+          }
+          
+          public abstract respirar(): void  // Cada ser vivo respira diferente
+        }
+
+        abstract class Animal extends SerVivo {
+          protected nombre: string
+          
+          constructor(nombre: string, edad: entero) {
+            super(edad)
+            this.nombre = nombre
+          }
+          
+          public comer(): void {
+            console.log(`${this.nombre} está comiendo`)
+          }
+          
+          public abstract hacerSonido(): void
+          public abstract moverse(): void
+        }
+
+        class Mamífero extends Animal {
+          protected temperatura: decimal = 37.0
+          
+          public respirar(): void {
+            console.log(`${this.nombre} respira con pulmones`)
+          }
+          
+          public amamantar(): void {
+            console.log(`${this.nombre} amamanta a sus crías`)
+          }
+        }
+
+        class Perro extends Mamífero {
+          @override
+          public hacerSonido(): void {
+            console.log(`${this.nombre} ladra: ¡Guau!`)
+          }
+          
+          @override
+          public moverse(): void {
+            console.log(`${this.nombre} corre alegremente`)
+          }
+        }
+        ```
+
+    - title: "Problemas Comunes en Herencia"
+      content: |-
+        **1. Herencia Múltiple y Problema del Diamante**
+        
+        **¿Qué es el problema del diamante?**
+        Ocurre cuando una clase hereda el mismo método de múltiples rutas:
+        ```
+        A (método común)
+        ├── B (sobrescribe método)
+        └── C (sobrescribe método)
+            └── D ← ¿Qué versión del método hereda?
+        ```
+
+        **Soluciones:**
+        - **Java, C#, Dart**: No permiten herencia múltiple de clases
+        - **Interfaces**: Permiten implementación múltiple sin ambigüedad
+        - **Composición**: Usar "tiene-un" en lugar de "es-un"
+
+        **2. Jerarquías muy profundas**
+        ```
+        Problema:
+        A → B → C → D → E → F → G  // 7 niveles = difícil de mantener
+        
+        Solución:
+        A → B → C (máximo 4 niveles)
+        ```
+
+        **3. Uso incorrecto de herencia**
+        ```
+        ❌ INCORRECTO:
+        class Auto extends Motor  // Auto NO es un Motor
+        
+        ✅ CORRECTO:
+        class Auto {
+          private motor: Motor  // Auto TIENE un Motor (composición)
+        }
+        ```
+
+        **4. Violación del principio de sustitución**
+        ```
+        ❌ PROBLEMA:
+        class Ave {
+          public volar(): void { /* vuela */ }
+        }
+        
+        class Pingüino extends Ave {
+          @override
+          public volar(): void {
+            throw new Error("Los pingüinos no vuelan")  // Viola el contrato
+          }
+        }
+        
+        ✅ SOLUCIÓN:
+        interface Volador {
+          void volar(): void
+        }
+        
+        class Ave { /* métodos comunes */ }
+        class Águila extends Ave implements Volador { /* puede volar */ }
+        class Pingüino extends Ave { /* no implementa Volador */ }
+        ```
+
+    - title: "Ejemplo Completo: Animal → Perro, Gato"
+      content: |-
+        **Sistema completo demostrando todos los conceptos:**
+
+        ```
+        class Animal {
+          protected nombre: string
+          protected edad: entero
+          protected peso: decimal
+          protected durmiendo: boolean = false
+          
+          constructor(nombre: string, edad: entero, peso: decimal) {
+            this.nombre = nombre
+            this.edad = edad
+            this.peso = peso
+          }
+          
+          // MÉTODOS COMUNES
+          public comer(cantidad: decimal): void {
+            this.peso += cantidad * 0.1
+            console.log(`${this.nombre} comió. Peso: ${this.peso}kg`)
+          }
+          
+          public dormir(): void {
+            this.durmiendo = true
+            console.log(`${this.nombre} se durmió`)
+          }
+          
+          public despertar(): void {
+            this.durmiendo = false
+            console.log(`${this.nombre} se despertó`)
+          }
+          
+          // MÉTODOS PARA SOBRESCRIBIR
+          public hacerSonido(): void {
+            console.log(`${this.nombre} hace un sonido`)
+          }
+          
+          public moverse(): void {
+            if (!this.durmiendo) {
+              console.log(`${this.nombre} se mueve`)
+            }
+          }
+        }
+
+        class Perro extends Animal {
+          private raza: string
+          private entrenado: boolean = false
+          
+          constructor(nombre: string, edad: entero, peso: decimal, raza: string) {
+            super(nombre, edad, peso)
+            this.raza = raza
+          }
+          
+          @override
+          public hacerSonido(): void {
+            console.log(`${this.nombre} ladra: ¡Guau guau!`)
+          }
+          
+          @override
+          public moverse(): void {
+            if (!this.durmiendo) {
+              console.log(`${this.nombre} corre moviendo la cola`)
+            } else {
+              super.moverse()  // Usar comportamiento padre
+            }
+          }
+          
+          // MÉTODOS ESPECÍFICOS
+          public buscarPelota(): void {
+            if (!this.durmiendo) {
+              console.log(`${this.nombre} busca la pelota`)
+            }
+          }
+          
+          public entrenar(): void {
+            this.entrenado = true
+            console.log(`${this.nombre} fue entrenado`)
+          }
+        }
+
+        class Gato extends Animal {
+          private color: string
+          private independiente: boolean = true
+          
+          constructor(nombre: string, edad: entero, peso: decimal, color: string) {
+            super(nombre, edad, peso)
+            this.color = color
+          }
+          
+          @override
+          public hacerSonido(): void {
+            console.log(`${this.nombre} maúlla: ¡Miau!`)
+          }
+          
+          @override
+          public moverse(): void {
+            if (!this.durmiendo) {
+              console.log(`${this.nombre} camina sigilosamente`)
+            } else {
+              super.moverse()
+            }
+          }
+          
+          // MÉTODOS ESPECÍFICOS
+          public trepar(): void {
+            if (!this.durmiendo) {
+              console.log(`${this.nombre} trepa al árbol`)
+            }
+          }
+          
+          public ronronear(): void {
+            console.log(`${this.nombre} ronronea: purr purr`)
+          }
+        }
+
+        // USO POLIMÓRFICO
+        mascotas: Animal[] = [
+          new Perro("Rex", 3, 25.0, "Golden"),
+          new Gato("Luna", 2, 4.5, "Gris")
+        ]
+
+        for (mascota of mascotas) {
+          mascota.hacerSonido()  // Cada uno hace SU sonido
+          mascota.moverse()      // Cada uno se mueve A SU MANERA
+          mascota.comer(0.3)     // Método común heredado
+        }
+        ```
+
+# Ejercicios interactivos
+exercises:
+  - id: "ex1"
+    type: "code_writing"
+    title: "Implementar herencia básica"
+    instruction: |-
+      Crea una clase `Vehículo` y una clase `Auto` que herede de ella:
+      - Vehículo: atributos marca, modelo; método acelerar()
+      - Auto: atributo puertas; sobrescribir acelerar() con comportamiento específico
+    
+    template: |-
+      class Vehiculo {
+        ______ marca: string
+        ______ modelo: string
+        
+        constructor(marca: string, modelo: string) {
+          ____________
+          ____________
+        }
+        
+        public acelerar(): void {
+          console.log("El vehículo está acelerando")
+        }
+      }
+      
+      class Auto ______ Vehiculo {
+        private puertas: entero
+        
+        constructor(marca: string, modelo: string, puertas: entero) {
+          ____________
+          this.puertas = puertas
+        }
+        
+        ______
+        public acelerar(): void {
+          console.log("El auto acelera suavemente")
+        }
+      }
+    
+    solution: |-
+      class Vehiculo {
+        protected marca: string
+        protected modelo: string
+        
+        constructor(marca: string, modelo: string) {
+          this.marca = marca
+          this.modelo = modelo
+        }
+        
+        public acelerar(): void {
+          console.log("El vehículo está acelerando")
+        }
+      }
+      
+      class Auto extends Vehiculo {
+        private puertas: entero
+        
+        constructor(marca: string, modelo: string, puertas: entero) {
+          super(marca, modelo)
+          this.puertas = puertas
+        }
+        
+        @override
+        public acelerar(): void {
+          console.log("El auto acelera suavemente")
+        }
+      }
+    
+    validation_criteria:
+      - "Uso correcto de 'extends' para herencia"
+      - "Llamada a super() en constructor"
+      - "Atributos marcados como protected en clase padre"
+      - "Uso de @override en sobrescritura"
+
+  - id: "ex2"
+    type: "multiple_choice"
+    title: "Identificar relación correcta"
+    instruction: |-
+      ¿Cuál de las siguientes representa una relación "es-un" correcta para herencia?
+    
+    options:
+      - text: "Casa extends Puerta"
+        explanation: "Una casa no ES una puerta, sino que TIENE puertas (composición)"
+      - text: "Estudiante extends Persona"
+        correct: true
+        explanation: "Un estudiante ES una persona, es una especialización válida"
+      - text: "Auto extends Rueda"
+        explanation: "Un auto no ES una rueda, sino que TIENE ruedas (composición)"
+      - text: "Computadora extends Monitor"
+        explanation: "Una computadora no ES un monitor, sino que TIENE un monitor"
+
+  - id: "ex3"
+    type: "code_analysis"
+    title: "Analizar uso de super"
+    instruction: |-
+      Analiza este código:
+      
+      ```
+      class Padre {
+        protected valor: entero = 10
+        
+        public mostrar(): void {
+          console.log(`Valor: ${this.valor}`)
+        }
+      }
+      
+      class Hijo extends Padre {
+        @override
+        public mostrar(): void {
+          super.mostrar()
+          console.log("Información adicional")
+        }
+      }
+      ```
+      
+      ¿Qué hace super.mostrar()?
+    
+    options:
+      - text: "Genera un error de compilación"
+        explanation: "super.mostrar() es sintaxis válida y funciona correctamente"
+      - text: "Llama al método mostrar() de la clase Padre"
+        correct: true
+      - text: "Crea una nueva instancia de Padre"
+        explanation: "super.mostrar() solo llama al método, no crea instancias"
+      - text: "No hace nada"
+        explanation: "super.mostrar() ejecuta el código del método padre"
+    
+    explanation: "super.mostrar() permite ejecutar el comportamiento del método padre antes de agregar comportamiento específico"
+
+# Evaluación del módulo
+evaluation:
+  questions:
+    - id: "q1"
+      type: "multiple_choice"
+      question: "¿Qué es la herencia en programación orientada a objetos?"
+      options:
+        - text: "Un mecanismo para ocultar datos dentro de una clase"
+        - text: "Un mecanismo que permite a una clase adquirir propiedades y métodos de otra clase"
+          correct: true
+        - text: "Una forma de crear múltiples objetos de una clase"
+        - text: "Un proceso para cambiar el comportamiento de un método"
+      explanation: "La herencia permite que una clase (hija) adquiera propiedades y métodos de otra clase (padre)."
+
+    - id: "q2"
+      type: "multiple_choice"
+      question: "¿Qué relación establece la herencia entre clases?"
+      options:
+        - text: "Una relación 'tiene-un' (composición)"
+        - text: "Una relación 'es-un' (especialización)"
+          correct: true
+        - text: "Una relación 'usa-un' (dependencia)"
+        - text: "Una relación 'contiene-un' (agregación)"
+      explanation: "La herencia establece una relación 'es-un', donde la clase hija es una especialización de la clase padre."
+
+    - id: "q3"
+      type: "multiple_choice"
+      question: "¿Qué palabra clave se usa para establecer herencia en la mayoría de lenguajes?"
+      options:
+        - text: "implements"
+        - text: "inherits"
+        - text: "extends"
+          correct: true
+        - text: "derives"
+      explanation: "La palabra clave 'extends' se usa para establecer herencia entre clases."
+
+    - id: "q4"
+      type: "multiple_choice"
+      question: "¿Qué es la sobrescritura de métodos (override)?"
+      options:
+        - text: "Crear un método con el mismo nombre pero diferentes parámetros"
+        - text: "Reemplazar la implementación de un método heredado en la clase derivada"
+          correct: true
+        - text: "Eliminar un método de la clase padre"
+        - text: "Hacer un método privado en la clase derivada"
+      explanation: "La sobrescritura permite que una clase hija redefina un método heredado con su propia implementación."
+
+    - id: "q5"
+      type: "multiple_choice"
+      question: "¿Para qué se utiliza la palabra clave 'super'?"
+      options:
+        - text: "Para crear objetos de la clase padre"
+        - text: "Para acceder a métodos y constructores de la clase padre"
+          correct: true
+        - text: "Para hacer un método estático"
+        - text: "Para declarar una clase como final"
+      explanation: "'super' permite acceder a métodos y constructores de la clase padre desde la clase hija."
+
+    - id: "q6"
+      type: "code_analysis"
+      question: |-
+        Analiza este código:
+        
+        ```
+        class Animal {
+          void comer() { print("Comiendo"); }
+        }
+        
+        class Perro extends Animal {
+          @override
+          void comer() { print("Comiendo croquetas"); }
+        }
+        ```
+        
+        ¿Qué sucede al llamar perro.comer()?
+      options:
+        - text: "Imprime 'Comiendo'"
+        - text: "Imprime 'Comiendo croquetas'"
+          correct: true
+        - text: "Imprime ambos mensajes"
+        - text: "Genera un error de compilación"
+      explanation: "La sobrescritura hace que se ejecute la versión del método en la clase Perro."
+
+    - id: "q7"
+      type: "multiple_choice"
+      question: "¿Qué problema representa el 'problema del diamante' en herencia múltiple?"
+      options:
+        - text: "Cuando una clase hereda el mismo método de múltiples clases padre"
+          correct: true
+        - text: "Cuando una clase no puede acceder a métodos privados"
+        - text: "Cuando una clase tiene demasiados métodos"
+        - text: "Cuando una clase no tiene constructor"
+      explanation: "El problema del diamante surge cuando hay ambigüedad sobre qué versión de un método heredar."
+
+    - id: "q8"
+      type: "multiple_choice"
+      question: "En la jerarquía Animal → Mamífero → Perro, ¿cuál es la clase más específica?"
+      options:
+        - text: "Animal"
+        - text: "Mamífero"
+        - text: "Perro"
+          correct: true
+        - text: "Todas son igual de específicas"
+      explanation: "Perro es la más específica porque está al final de la jerarquía y tiene características más detalladas."
+
+    - id: "q9"
+      type: "code_writing"
+      question: |-
+        Completa el código:
+        
+        ```
+        class Vehiculo {
+          protected marca: string
+          
+          constructor(marca: string) {
+            this.marca = marca
+          }
+        }
+        
+        class Auto extends Vehiculo {
+          constructor(marca: string) {
+            ______(marca)
+          }
+        }
+        ```
+      options:
+        - text: "this"
+        - text: "parent"
+        - text: "super"
+          correct: true
+        - text: "base"
+      explanation: "Se debe usar 'super(marca)' para llamar al constructor de la clase padre."
+
+    - id: "q10"
+      type: "multiple_choice"
+      question: "¿Cuál NO es una ventaja de la herencia?"
+      options:
+        - text: "Reutilización de código"
+        - text: "Especialización de comportamiento"
+        - text: "Facilita el polimorfismo"
+        - text: "Reduce el acoplamiento entre clases"
+          correct: true
+      explanation: "La herencia AUMENTA el acoplamiento porque crea dependencias fuertes entre clases padre e hijas."
+
+    - id: "q11"
+      type: "practical_application"
+      question: |-
+        ¿Cuál sería la jerarquía correcta para vehículos?
+      options:
+        - text: "Motor → Vehículo → Auto"
+        - text: "Vehículo → Auto → Motor"
+        - text: "Vehículo → Auto, Moto"
+          correct: true
+        - text: "Auto → Vehículo → Moto"
+      explanation: "Vehículo es la clase más general, Auto y Moto son especializaciones del concepto Vehículo."
+
+    - id: "q12"
+      type: "multiple_choice"
+      question: "¿Cuándo es preferible usar composición en lugar de herencia?"
+      options:
+        - text: "Cuando hay una relación 'es-un' clara"
+        - text: "Cuando se necesita reutilizar código"
+        - text: "Cuando la relación es 'tiene-un' o se necesita flexibilidad"
+          correct: true
+        - text: "Cuando se quiere polimorfismo"
+      explanation: "La composición es mejor cuando hay relación 'tiene-un' o se necesita más flexibilidad que la herencia."
+
+# Recursos adicionales
+resources:
+  - title: "Principios de buen diseño de herencia"
+    content: |-
+      - Usar herencia solo para relaciones "es-un" verdaderas
+      - Mantener jerarquías poco profundas (máximo 4-5 niveles)
+      - Preferir composición cuando hay relación "tiene-un"
+      - Documentar claramente qué métodos pueden sobrescribirse
+      - Seguir el principio de sustitución de Liskov
+      - Evitar herencia múltiple de clases (usar interfaces)
+  
+  - title: "Cuándo usar herencia vs composición"
+    content: |-
+      - **Herencia**: Relación "es-un", especialización, jerarquías estables
+      - **Composición**: Relación "tiene-un", mayor flexibilidad, cambios en runtime
+      - **Herencia**: Cuando el comportamiento base es fundamental
+      - **Composición**: Cuando se necesitan capacidades opcionales
+      - **Regla general**: Favorecer composición sobre herencia
+  
+  - title: "Patrones comunes con herencia"
+    content: |-
+      - **Template Method**: Clase base define algoritmo, hijas implementan pasos
+      - **Factory Method**: Métodos abstractos para crear objetos específicos
+      - **Strategy con herencia**: Diferentes algoritmos como clases hijas
+      - **Observer**: Jerarquía de observadores especializados
+      - **Decorator**: Cadena de decoradores que extienden funcionalidad
+
+# Configuración de evaluación
+assessment_config:
+  passing_score: 75
+  max_attempts: 3
+  time_limit_minutes: 75
+  question_order: "random"
+  show_correct_answers: true
+  immediate_feedback: true

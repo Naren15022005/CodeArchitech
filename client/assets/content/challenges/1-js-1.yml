@@ -1,0 +1,324 @@
+id: "1-js-1"
+title: "Módulo 1: Lógica y Pensamiento Computacional"
+type: "theory+mcq+coding"
+difficulty: 2
+baseXp: 25
+tags:
+  - pensamiento_computacional
+  - logica
+  - algoritmos
+  - javascript
+
+theory: |-
+  # 🧠 Lógica y Pensamiento Computacional
+
+  ## ¿Qué es el Pensamiento Computacional?
+
+  El **pensamiento computacional** es una metodología para resolver problemas que se puede aplicar a cualquier área. No se trata solo de programar, sino de **pensar como un científico de la computación**. Se basa en cuatro pilares fundamentales:
+
+  ### 1. 🔍 Descomposición
+  **Dividir un problema complejo en partes más pequeñas y manejables.**
+
+  **Ejemplo del mundo real:** Organizar una fiesta
+  - Problema complejo: "Organizar una fiesta de cumpleaños"
+  - Descomposición:
+    - Decidir la fecha y lugar
+    - Hacer lista de invitados
+    - Planear la comida
+    - Organizar entretenimiento
+    - Decorar el espacio
+
+  **En programación:** Calcular el promedio de calificaciones de estudiantes
+  ```javascript
+  // Problema: Calcular promedio de calificaciones
+  // Descomposición:
+  // 1. Obtener todas las calificaciones
+  // 2. Sumar todas las calificaciones  
+  // 3. Contar cuántas calificaciones hay
+  // 4. Dividir suma entre cantidad
+  
+  function calcularPromedio(calificaciones) {
+      let suma = 0;                    // Paso 1: Preparar acumulador
+      
+      for(let i = 0; i < calificaciones.length; i++) {
+          suma += calificaciones[i];   // Paso 2: Sumar cada calificación
+      }
+      
+      let cantidad = calificaciones.length;  // Paso 3: Contar elementos
+      let promedio = suma / cantidad;        // Paso 4: Calcular promedio
+      
+      return promedio;
+  }
+  ```
+
+  ### 2. 🔍 Reconocimiento de Patrones
+  **Identificar similitudes y regularidades en los datos o procesos.**
+
+  **Ejemplo:** En la secuencia 2, 4, 6, 8, 10... reconocemos el patrón de números pares.
+
+  **En programación:** Encontrar el número mayor en una lista
+  ```javascript
+  // Patrón: "Comparar cada elemento con el mejor candidato actual"
+  function encontrarMaximo(numeros) {
+      let maximo = numeros[0];  // Empezar con el primero como candidato
+      
+      for(let i = 1; i < numeros.length; i++) {
+          if(numeros[i] > maximo) {  // PATRÓN: Si encuentro algo mejor,
+              maximo = numeros[i];   // lo convierto en el nuevo candidato
+          }
+      }
+      
+      return maximo;
+  }
+  ```
+
+  ### 3. 🔍 Abstracción
+  **Enfocarse en los aspectos importantes, ignorando detalles irrelevantes.**
+
+  **Ejemplo:** Un mapa del metro
+  - Incluye: estaciones, líneas, conexiones
+  - Ignora: calles exactas, edificios, distancias reales
+
+  **En programación:** Crear funciones reutilizables
+  ```javascript
+  // Abstracción: Una función que valida si algo "es válido"
+  // Sin importar qué estemos validando específicamente
+  function esValido(valor, validadores) {
+      for(let validador of validadores) {
+          if(!validador(valor)) {
+              return false;
+          }
+      }
+      return true;
+  }
+  
+  // Uso específico: validar email
+  const validadoresEmail = [
+      email => email.includes('@'),
+      email => email.length > 5,
+      email => !email.includes(' ')
+  ];
+  
+  console.log(esValido("usuario@ejemplo.com", validadoresEmail)); // true
+  ```
+
+  ### 4. 🔍 Algoritmos
+  **Crear una secuencia de pasos clara para resolver el problema.**
+
+  **Ejemplo:** Algoritmo para encontrar un libro en una biblioteca
+  1. Ir al catálogo
+  2. Buscar por título o autor
+  3. Anotar la ubicación (sección, estante)
+  4. Ir a esa sección
+  5. Buscar el estante específico
+  6. Localizar el libro
+
+  ## 🧮 Operadores Lógicos y Relacionales
+
+  ### Operadores Relacionales (Comparación)
+  ```javascript
+  let edad = 18;
+  let esEstudiante = true;
+  
+  console.log(edad == 18);    // true (igual en valor)
+  console.log(edad === "18"); // false (igual en valor Y tipo)
+  console.log(edad != 20);    // true (diferente)
+  console.log(edad > 16);     // true (mayor que)
+  console.log(edad >= 18);    // true (mayor o igual)
+  console.log(edad < 21);     // true (menor que)
+  console.log(edad <= 18);    // true (menor o igual)
+  ```
+
+  ### Operadores Lógicos
+  ```javascript
+  let tieneLicencia = true;
+  let edad = 18;
+  let tieneVehiculo = false;
+  
+  // AND (&&) - TODAS las condiciones deben ser verdaderas
+  let puedeConducir = tieneLicencia && edad >= 16;
+  console.log(puedeConducir); // true
+  
+  // OR (||) - AL MENOS UNA condición debe ser verdadera  
+  let puedeViajar = tieneVehiculo || tieneLicencia;
+  console.log(puedeViajar); // true (tiene licencia aunque no tenga vehículo)
+  
+  // NOT (!) - Invierte el valor lógico
+  let esMenorDeEdad = !(edad >= 18);
+  console.log(esMenorDeEdad); // false
+  ```
+
+  ## 🎯 De Pseudocódigo a Código Real
+
+  ### Ejercicio 1: Determinar si un número es par o impar
+  
+  **Pseudocódigo:**
+  ```
+  INICIO
+    LEER numero
+    SI numero MOD 2 == 0 ENTONCES
+        ESCRIBIR "El número es par"
+    SINO
+        ESCRIBIR "El número es impar"
+    FIN SI
+  FIN
+  ```
+
+  **Código JavaScript:**
+  ```javascript
+  function esParOImpar(numero) {
+      if (numero % 2 === 0) {
+          return "El número es par";
+      } else {
+          return "El número es impar";
+      }
+  }
+  
+  // Uso
+  console.log(esParOImpar(8));  // "El número es par"
+  console.log(esParOImpar(7));  // "El número es impar"
+  ```
+
+  ### Ejercicio 2: Encontrar el mínimo de tres números
+
+  **Pseudocódigo:**
+  ```
+  INICIO
+    LEER num1, num2, num3
+    minimo = num1
+    SI num2 < minimo ENTONCES
+        minimo = num2
+    FIN SI
+    SI num3 < minimo ENTONCES
+        minimo = num3
+    FIN SI
+    ESCRIBIR minimo
+  FIN
+  ```
+
+  **Código JavaScript:**
+  ```javascript
+  function encontrarMinimo(num1, num2, num3) {
+      let minimo = num1;
+      
+      if (num2 < minimo) {
+          minimo = num2;
+      }
+      
+      if (num3 < minimo) {
+          minimo = num3;
+      }
+      
+      return minimo;
+  }
+  
+  // Alternativa más concisa usando Math.min
+  function encontrarMinimoV2(num1, num2, num3) {
+      return Math.min(num1, num2, num3);
+  }
+  ```
+
+  ## 🧩 Acertijos Lógicos con Código
+
+  ### Acertijo 1: El Problema de las Edades
+  "Ana tiene el doble de la edad de Luis. En 10 años, la suma de sus edades será 50. ¿Cuántos años tiene cada uno ahora?"
+
+  **Solución paso a paso:**
+  ```javascript
+  function resolverEdades() {
+      // Variables: luisEdad = x, anaEdad = 2x
+      // Ecuación: (x + 10) + (2x + 10) = 50
+      // Simplificando: 3x + 20 = 50
+      // Por lo tanto: 3x = 30, x = 10
+      
+      let luisEdad = 10;
+      let anaEdad = 2 * luisEdad;
+      
+      // Verificación
+      let sumaEn10Anos = (luisEdad + 10) + (anaEdad + 10);
+      
+      console.log(`Luis: ${luisEdad} años`);
+      console.log(`Ana: ${anaEdad} años`);
+      console.log(`Suma en 10 años: ${sumaEn10Anos}`);
+      
+      return {luis: luisEdad, ana: anaEdad};
+  }
+  ```
+
+  ### Acertijo 2: El Problema del Cambio
+  "Un cajero automático solo puede dar billetes de $20 y $50. ¿Cómo puede dar exactamente $130?"
+
+  ```javascript
+  function encontrarCombinacionBilletes(cantidad) {
+      let soluciones = [];
+      
+      // Probar todas las combinaciones posibles
+      for(let billetes20 = 0; billetes20 <= cantidad / 20; billetes20++) {
+          for(let billetes50 = 0; billetes50 <= cantidad / 50; billetes50++) {
+              if(billetes20 * 20 + billetes50 * 50 === cantidad) {
+                  soluciones.push({
+                      billetes20: billetes20,
+                      billetes50: billetes50
+                  });
+              }
+          }
+      }
+      
+      return soluciones;
+  }
+  
+  console.log(encontrarCombinacionBilletes(130));
+  // Resultado: [{billetes20: 4, billetes50: 1}] -> 4×$20 + 1×$50 = $130
+  ```
+
+  ## 🔥 Ejercicios Dinámicos
+
+  **¡Ahora es tu turno!** Practica estos conceptos con los ejercicios interactivos a continuación.
+
+statement: |-
+  **Pregunta Teórica:**
+  ¿Cuál de los siguientes ejemplos representa mejor el concepto de "abstracción" en pensamiento computacional?
+
+mcq_options:
+  - value: "Memorizar todas las líneas de código de un programa"
+  - value: "Crear una función que ordena cualquier tipo de lista, sin importar si contiene números, palabras o fechas"
+    correct: true
+  - value: "Escribir código sin comentarios para que sea más rápido"
+  - value: "Usar siempre el mismo algoritmo sin importar el problema"
+
+coding_statement: |-
+  **Ejercicio de Programación:**
+  
+  Implementa la función `resolverAcertijo(a, b, c)` que resuelve el siguiente acertijo lógico:
+  
+  "Tres números a, b, c tienen las siguientes propiedades:
+   - La suma de los tres es 15
+   - El segundo número es el doble del primero
+   - El tercer número es 3 más que el primero
+   
+   Encuentra los valores de a, b, c que cumplen estas condiciones."
+   
+  La función debe retornar un objeto con las propiedades {a, b, c}.
+
+interface:
+  js: |-
+    function resolverAcertijo() {
+        // Usa lógica matemática para encontrar a, b, c
+        // Pista: Si a es el primer número, entonces:
+        // a + 2a + (a+3) = 15
+        
+        return {a: ?, b: ?, c: ?};
+    }
+
+coding_tests:
+  - input: []
+    output: {a: 3, b: 6, c: 6}
+    description: "Los números que suman 15 con las condiciones dadas"
+
+hints:
+  - id: h1
+    text: "Plantea la ecuación: a + 2a + (a + 3) = 15, luego simplifica para encontrar 'a'"
+    penalty_percent: 0.15
+  - id: h2
+    text: "Una vez que encuentres a = 3, calcula b = 2*a y c = a + 3"
+    penalty_percent: 0.25

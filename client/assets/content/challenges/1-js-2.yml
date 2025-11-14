@@ -1,0 +1,26 @@
+id: "1-js-2"
+title: "Asíncrono: Promesas y async/await"
+type: "coding"
+difficulty: 3
+baseXp: 20
+tags:
+  - javascript
+  - async
+  - node
+statement: |-
+  Implementa una función `fetchAll(urls)` que recibe un array de URLs y devuelve una Promise que se resuelve con un array de respuestas. Si alguna falla debe rechazarse con el error. (Simular fetch en tests.)
+interface:
+  js: "async function fetchAll(urls) { /* ... */ }"
+  python: null
+simulated_behavior:
+  ok: resp1, resp2 secuencial
+  fail: lanzar error
+coding_tests:
+  - input: ["ok","ok"]
+    output: ["resp1","resp2"]
+  - input: ["ok","fail"]
+    error: true
+hints:
+  - id: h1
+    text: "Piensa en Promise.all y manejo de excepciones."
+    penalty_percent: 0.15

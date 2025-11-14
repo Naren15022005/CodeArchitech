@@ -1,0 +1,193 @@
+id: "4-1"
+title: "Introducción a la Web"
+type: "theory_and_practice"
+difficulty: 1
+baseXp: 15
+coins: 2
+tags:
+  - web_fundamentals
+  - http
+  - browser
+  - architecture
+theory:
+  title: "¿Cómo funciona la Web?"
+  content: |-
+    # 🌐 ¿Cómo funciona la Web?
+
+    ## Arquitectura Cliente-Servidor
+
+    La web funciona bajo el modelo **cliente-servidor**:
+
+    ### 🖥️ Cliente (Browser/Navegador)
+    - **Chrome, Firefox, Safari, Edge**
+    - Interpreta y muestra HTML, CSS y JavaScript
+    - Envía **peticiones HTTP** al servidor
+    - Renderiza la interfaz visual que ves
+
+    ### 🏢 Servidor Web
+    - **Nginx, Apache, Node.js, etc.**
+    - Almacena archivos web (HTML, CSS, JS, imágenes)
+    - Procesa peticiones y envía **respuestas HTTP**
+    - Puede generar contenido dinámico
+
+    ## 🔄 Flujo de una petición web
+
+    ```
+    1. Escribes una URL: https://ejemplo.com
+    2. Browser busca la dirección IP del servidor (DNS)
+    3. Browser envía petición HTTP al servidor
+    4. Servidor procesa la petición
+    5. Servidor envía respuesta con HTML, CSS, JS
+    6. Browser interpreta y muestra la página
+    ```
+
+    ## 📄 Los tres pilares del Frontend
+
+    ### HTML (HyperText Markup Language)
+    - **Estructura y contenido** de la página
+    - Define qué elementos hay (títulos, párrafos, imágenes)
+    - Es como el **esqueleto** de una casa
+
+    ### CSS (Cascading Style Sheets)
+    - **Presentación y estilo** visual
+    - Define colores, fuentes, tamaños, layouts
+    - Es como la **decoración** de una casa
+
+    ### JavaScript
+    - **Interactividad y comportamiento**
+    - Maneja eventos, animaciones, datos dinámicos
+    - Es como la **electricidad** de una casa
+
+    ## 🛠️ Herramientas de Desarrollo
+
+    ### DevTools del Navegador
+    - **F12** o **Ctrl+Shift+I** para abrir
+    - **Elements**: inspeccionar HTML/CSS
+    - **Console**: ejecutar JavaScript
+    - **Network**: ver peticiones HTTP
+    - **Sources**: depurar código
+
+    ## 🎯 Protocolo HTTP
+
+    ### Métodos principales:
+    - **GET**: obtener información
+    - **POST**: enviar datos al servidor
+    - **PUT**: actualizar recursos
+    - **DELETE**: eliminar recursos
+
+    ### Códigos de respuesta:
+    - **200**: OK (éxito)
+    - **404**: Not Found (no encontrado)
+    - **500**: Error interno del servidor
+
+statement: |-
+  ## 🔍 Mini-reto: Inspector de páginas web
+
+  Vamos a explorar cómo está construida una página web real usando las herramientas de desarrollo del navegador.
+
+  **Instrucciones:**
+  1. Abre cualquier página web (por ejemplo: github.com)
+  2. Presiona **F12** o **Ctrl+Shift+I** para abrir DevTools
+  3. Ve a la pestaña **Elements**
+  4. Explora la estructura HTML haciendo clic en los elementos
+
+  **Responde las siguientes preguntas basándote en tu exploración:**
+
+questions:
+  - id: q1
+    type: mcq
+    question: "¿Cuál es la etiqueta HTML principal que contiene todo el contenido visible de una página?"
+    options:
+      - value: "<html>"
+      - value: "<head>"
+      - value: "<body>"
+        correct: true
+      - value: "<div>"
+    explanation: "La etiqueta <body> contiene todo el contenido visible de la página. <html> es la raíz, <head> contiene metadatos no visibles."
+
+  - id: q2
+    type: mcq
+    question: "¿Qué protocolo se usa principalmente para transferir páginas web?"
+    options:
+      - value: "FTP"
+      - value: "HTTP/HTTPS"
+        correct: true
+      - value: "SMTP"
+      - value: "SSH"
+    explanation: "HTTP (HyperText Transfer Protocol) y su versión segura HTTPS son los protocolos estándar para la web."
+
+  - id: q3
+    type: mcq
+    question: "Si una página carga muy lento, ¿qué pestaña de DevTools te ayudaría a investigar el problema?"
+    options:
+      - value: "Elements"
+      - value: "Console"
+      - value: "Network"
+        correct: true
+      - value: "Sources"
+    explanation: "La pestaña Network muestra todas las peticiones HTTP, sus tiempos de carga y tamaños, ideal para diagnosticar problemas de rendimiento."
+
+  - id: q4
+    type: code_input
+    question: "Escribe la estructura HTML básica mínima de una página web (solo las etiquetas principales, sin contenido):"
+    expected_code: |
+      <!DOCTYPE html>
+      <html>
+      <head>
+      </head>
+      <body>
+      </body>
+      </html>
+    partial_credit:
+      - pattern: "<!DOCTYPE html>"
+        points: 20
+        feedback: "Correcto: DOCTYPE declara el tipo de documento"
+      - pattern: "<html>"
+        points: 20
+        feedback: "Correcto: etiqueta raíz del documento"
+      - pattern: "<head>"
+        points: 20
+        feedback: "Correcto: contiene metadatos"
+      - pattern: "<body>"
+        points: 40
+        feedback: "Correcto: contiene el contenido visible"
+
+practical_exercise:
+  title: "🔧 Ejercicio Práctico: Explorando la Web"
+  description: |-
+    **Misión:** Conviértete en un detective web y descubre los secretos de una página.
+
+    **Pasos a seguir:**
+    1. Ve a **wikipedia.org** o **github.com**
+    2. Abre DevTools (F12)
+    3. En la pestaña **Elements**, encuentra:
+       - La etiqueta `<title>` en el `<head>`
+       - Al menos 3 etiquetas `<div>` diferentes
+       - Una imagen (`<img>`) y ve su atributo `src`
+    4. Ve a la pestaña **Network**
+    5. Recarga la página (F5)
+    6. Observa cuántas peticiones se hacen
+
+    **Reflexiona:**
+    - ¿Cuántos archivos CSS encontraste?
+    - ¿Cuántos archivos JavaScript?
+    - ¿Cuál fue el archivo más pesado?
+
+validation:
+  auto_check: false
+  manual_review: true
+  criteria:
+    - "Identifica correctamente elementos HTML básicos"
+    - "Comprende la diferencia entre estructura, estilo e interactividad"
+    - "Puede usar DevTools para inspeccionar páginas web"
+
+hints:
+  - id: h1
+    text: "Recuerda que HTML define la estructura, CSS el estilo y JavaScript la interactividad."
+    penalty_percent: 0.05
+  - id: h2
+    text: "Para abrir DevTools puedes usar F12, Ctrl+Shift+I, o clic derecho → 'Inspeccionar elemento'."
+    penalty_percent: 0.10
+  - id: h3
+    text: "En la pestaña Elements, los símbolos ▶ te permiten expandir/contraer elementos HTML."
+    penalty_percent: 0.15

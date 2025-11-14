@@ -1,0 +1,26 @@
+id: world0
+title: "Mundo 0 - Fundamentos"
+description: "Fundamentos base: variables, control de flujo, funciones, estructuras y complejidad."
+version: 1
+route: core
+challenges:
+  - id: 0-1
+    required: true
+  - id: 0-2
+    required: true
+  - id: 0-3
+    required: true
+  - id: 0-4
+    required: true
+  - id: 0-5
+    required: true
+  - id: 0-6
+    required: true
+boss:
+  id: 0-boss
+  status: placeholder
+  note: "Pendiente de definir (set algorítmico)."
+unlock_conditions: []
+next_worlds:
+  - world1_js
+  - world1_php

@@ -1,0 +1,236 @@
+id: "1-js-1"
+title: "Lógica y Pensamiento Computacional (JavaScript)"
+type: "mcq+coding"
+difficulty: 2
+baseXp: 25
+tags:
+  - pensamiento-computacional
+  - logica
+  - javascript
+  - algoritmos
+
+theory:
+  title: "Fundamentos del Pensamiento Computacional"
+  content: |
+    ## ¿Qué es el Pensamiento Computacional?
+
+    El **pensamiento computacional** es una metodología de resolución de problemas que utiliza conceptos fundamentales de la informática para abordar desafíos complejos de manera sistemática y eficiente.
+
+    ### Los 4 Pilares del Pensamiento Computacional
+
+    #### 1. **Descomposición** 🧩
+    Dividir un problema complejo en partes más pequeñas y manejables.
+
+    **Ejemplo práctico:**
+    ```javascript
+    // Problema: Calcular el promedio de calificaciones de estudiantes
+    
+    // Descomposición:
+    function calcularPromedioEstudiantes(estudiantes) {
+        // Paso 1: Extraer todas las calificaciones
+        const todasLasCalificaciones = extraerCalificaciones(estudiantes);
+        
+        // Paso 2: Sumar las calificaciones
+        const suma = sumarCalificaciones(todasLasCalificaciones);
+        
+        // Paso 3: Calcular el promedio
+        const promedio = suma / todasLasCalificaciones.length;
+        
+        return promedio;
+    }
+    ```
+
+    #### 2. **Reconocimiento de Patrones** 🔍
+    Identificar similitudes y tendencias en los datos o procesos.
+
+    **Ejemplo práctico:**
+    ```javascript
+    // Patrón identificado: validación de datos
+    function validarEmail(email) {
+        return email.includes('@') && email.includes('.');
+    }
+    
+    function validarTelefono(telefono) {
+        return telefono.length >= 10 && /^\d+$/.test(telefono);
+    }
+    
+    // Patrón generalizado
+    function validarCampo(valor, reglas) {
+        return reglas.every(regla => regla(valor));
+    }
+    ```
+
+    #### 3. **Abstracción** 📋
+    Ocultar detalles innecesarios y enfocarse en las características esenciales.
+
+    **Ejemplo práctico:**
+    ```javascript
+    // Abstracción de una cuenta bancaria
+    class CuentaBancaria {
+        constructor(saldoInicial) {
+            this._saldo = saldoInicial; // Detalle oculto
+        }
+        
+        // Interfaz simple y clara
+        depositar(cantidad) {
+            this._validarCantidad(cantidad);
+            this._saldo += cantidad;
+        }
+        
+        retirar(cantidad) {
+            this._validarCantidad(cantidad);
+            if (cantidad <= this._saldo) {
+                this._saldo -= cantidad;
+            }
+        }
+        
+        consultarSaldo() {
+            return this._saldo;
+        }
+    }
+    ```
+
+    #### 4. **Algoritmos** ⚙️
+    Crear una secuencia de pasos lógicos para resolver el problema.
+
+    **Ejemplo práctico:**
+    ```javascript
+    // Algoritmo para encontrar el elemento máximo
+    function encontrarMaximo(numeros) {
+        // Paso 1: Inicializar con el primer elemento
+        let maximo = numeros[0];
+        
+        // Paso 2: Comparar con cada elemento
+        for (let i = 1; i < numeros.length; i++) {
+            // Paso 3: Actualizar si encontramos uno mayor
+            if (numeros[i] > maximo) {
+                maximo = numeros[i];
+            }
+        }
+        
+        // Paso 4: Retornar el resultado
+        return maximo;
+    }
+    ```
+
+    ### Operadores Lógicos en JavaScript
+
+    Los operadores lógicos nos permiten combinar y evaluar condiciones:
+
+    #### Operadores de Comparación
+    ```javascript
+    // Igualdad estricta
+    5 === 5        // true
+    5 === "5"      // false
+    
+    // Igualdad flexible
+    5 == "5"       // true
+    
+    // Desigualdad
+    5 !== 3        // true
+    
+    // Comparaciones numéricas
+    10 > 5         // true
+    7 <= 7         // true
+    ```
+
+    #### Operadores Lógicos
+    ```javascript
+    // AND lógico (&&) - ambas condiciones deben ser verdaderas
+    true && true   // true
+    true && false  // false
+    
+    // OR lógico (||) - al menos una condición debe ser verdadera
+    true || false  // true
+    false || false // false
+    
+    // NOT lógico (!) - invierte el valor
+    !true          // false
+    !false         // true
+    ```
+
+    ### Traducción de Pseudocódigo a JavaScript
+
+    **Pseudocódigo:**
+    ```
+    ALGORITMO CalcularFactorial
+    ENTRADA: n (número entero)
+    INICIO
+        SI n = 0 O n = 1 ENTONCES
+            factorial ← 1
+        SINO
+            factorial ← 1
+            PARA i DESDE 2 HASTA n HACER
+                factorial ← factorial * i
+            FIN PARA
+        FIN SI
+        MOSTRAR factorial
+    FIN
+    ```
+
+    **Traducción a JavaScript:**
+    ```javascript
+    function calcularFactorial(n) {
+        if (n === 0 || n === 1) {
+            return 1;
+        } else {
+            let factorial = 1;
+            for (let i = 2; i <= n; i++) {
+                factorial = factorial * i;
+            }
+            return factorial;
+        }
+    }
+    ```
+
+    ### Ejercicio de Lógica: El Problema de las Torres
+
+    Imagina que tienes tres torres de diferentes alturas y necesitas ordenarlas de menor a mayor usando el mínimo número de movimientos.
+
+    **Aplicando pensamiento computacional:**
+
+    1. **Descomposición**: Dividir en comparaciones de pares
+    2. **Patrones**: Identificar el algoritmo de ordenamiento burbuja
+    3. **Abstracción**: Crear una función genérica
+    4. **Algoritmo**: Implementar la solución paso a paso
+
+statement: |-
+  **Pregunta teórica:** ¿Cuál de las siguientes opciones describe mejor el concepto de "abstracción" en pensamiento computacional?
+  
+  **Ejercicio práctico:** Implementa una función que determine si un número es perfecto. Un número perfecto es aquel que es igual a la suma de sus divisores propios (excluyendo el mismo número).
+
+mcq_options:
+  - value: "Abstracción es escribir código muy complejo y detallado"
+  - value: "Abstracción es ocultar detalles innecesarios y enfocarse en lo esencial"
+    correct: true
+  - value: "Abstracción es usar siempre variables abstractas como x, y, z"
+  - value: "Abstracción es evitar usar funciones en el código"
+
+interface:
+  js: "function esNumeroPerfecto(numero) {\n  // Tu código aquí\n  // Ejemplo: 6 es perfecto porque 1 + 2 + 3 = 6\n  // 28 es perfecto porque 1 + 2 + 4 + 7 + 14 = 28\n}"
+  python: null
+
+coding_tests:
+  - input: 6
+    output: true
+    explanation: "6 es perfecto: 1 + 2 + 3 = 6"
+  - input: 28
+    output: true
+    explanation: "28 es perfecto: 1 + 2 + 4 + 7 + 14 = 28"
+  - input: 12
+    output: false
+    explanation: "12 no es perfecto: 1 + 2 + 3 + 4 + 6 = 16 ≠ 12"
+  - input: 1
+    output: false
+    explanation: "1 no tiene divisores propios"
+
+hints:
+  - id: h1
+    text: "Paso 1: Encuentra todos los divisores del número (desde 1 hasta numero-1)"
+    penalty_percent: 0.15
+  - id: h2
+    text: "Paso 2: Suma todos los divisores encontrados"
+    penalty_percent: 0.25
+  - id: h3
+    text: "Paso 3: Compara la suma con el número original. Puedes usar un bucle for y el operador módulo (%)"
+    penalty_percent: 0.35

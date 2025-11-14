@@ -1,0 +1,337 @@
+id: "15-2"
+title: "HTML Esencial"
+type: "theory_and_practice"
+difficulty: 2
+baseXp: 30
+coins: 4
+tags:
+  - html
+  - elements
+  - attributes
+  - structure
+theory:
+  title: "HTML: El lenguaje de estructura web"
+  content: |-
+    # 📄 HTML Esencial
+
+    ## ¿Qué es HTML?
+
+    **HTML (HyperText Markup Language)** es el lenguaje de marcado que define la **estructura y contenido** de las páginas web. Es como el esqueleto que sostiene toda la información.
+
+    ## 🏗️ Anatomía de una etiqueta HTML
+
+    ```html
+    <etiqueta atributo="valor" otro-atributo="valor2">
+        Contenido de la etiqueta
+    </etiqueta>
+    ```
+
+    ### Componentes:
+    - **Etiqueta de apertura**: `<etiqueta>`
+    - **Atributos**: propiedades adicionales
+    - **Contenido**: texto o más etiquetas
+    - **Etiqueta de cierre**: `</etiqueta>`
+
+    ### Etiquetas auto-cerradas:
+    ```html
+    <img src="imagen.jpg" alt="Descripción" />
+    <input type="text" placeholder="Escribe aquí" />
+    <br />
+    <hr />
+    ```
+
+    ## 📝 Etiquetas de texto fundamentales
+
+    ### Títulos jerárquicos:
+    ```html
+    <h1>Título principal</h1>
+    <h2>Subtítulo</h2>
+    <h3>Sub-subtítulo</h3>
+    <!-- hasta h6 -->
+    ```
+
+    ### Párrafos y texto:
+    ```html
+    <p>Este es un párrafo de texto.</p>
+    <span>Texto en línea</span>
+    <div>Contenedor de bloque</div>
+    <strong>Texto importante</strong>
+    <em>Texto enfatizado</em>
+    ```
+
+    ## 🔗 Enlaces e imágenes
+
+    ### Enlaces (anchors):
+    ```html
+    <!-- Enlace externo -->
+    <a href="https://google.com">Ir a Google</a>
+
+    <!-- Enlace interno -->
+    <a href="#seccion1">Ir a sección 1</a>
+
+    <!-- Enlace a email -->
+    <a href="mailto:contacto@ejemplo.com">Enviar email</a>
+    ```
+
+    ### Imágenes:
+    ```html
+    <img src="ruta/imagen.jpg" 
+         alt="Descripción de la imagen" 
+         width="300" 
+         height="200" />
+    ```
+
+    ## 📋 Listas
+
+    ### Lista ordenada:
+    ```html
+    <ol>
+        <li>Primer elemento</li>
+        <li>Segundo elemento</li>
+        <li>Tercer elemento</li>
+    </ol>
+    ```
+
+    ### Lista no ordenada:
+    ```html
+    <ul>
+        <li>Elemento A</li>
+        <li>Elemento B</li>
+        <li>Elemento C</li>
+    </ul>
+    ```
+
+    ## 📝 Formularios básicos
+
+    ```html
+    <form action="/procesar" method="POST">
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" name="nombre" required />
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required />
+
+        <label for="mensaje">Mensaje:</label>
+        <textarea id="mensaje" name="mensaje" rows="4"></textarea>
+
+        <button type="submit">Enviar</button>
+    </form>
+    ```
+
+    ## 🏷️ Atributos esenciales
+
+    ### Identificadores y clases:
+    - **`id`**: identificador único
+    - **`class`**: agrupa elementos con características similares
+
+    ```html
+    <div id="contenedor-principal" class="centrado azul">
+        Contenido
+    </div>
+    ```
+
+    ### Otros atributos importantes:
+    - **`src`**: fuente de imagen/video
+    - **`alt`**: texto alternativo
+    - **`href`**: enlace de destino
+    - **`title`**: tooltip al hacer hover
+    - **`placeholder`**: texto de ayuda en inputs
+
+    ## 🎯 Buenas prácticas
+
+    1. **Siempre usar minúsculas** en nombres de etiquetas
+    2. **Cerrar todas las etiquetas** correctamente
+    3. **Usar comillas** en los valores de atributos
+    4. **Anidar correctamente** las etiquetas
+    5. **Usar semántica** apropiada
+
+statement: |-
+  ## 🏃‍♂️ Mini-reto: Tarjeta de presentación personal
+
+  Vamos a crear tu primera página web: una tarjeta de presentación personal usando HTML puro.
+
+  **Tu misión:** Construir una página que incluya información sobre ti.
+
+questions:
+  - id: q1
+    type: mcq
+    question: "¿Cuál es la diferencia principal entre <div> y <span>?"
+    options:
+      - value: "<div> es para texto y <span> para imágenes"
+      - value: "<div> es elemento de bloque y <span> es elemento en línea"
+        correct: true
+      - value: "No hay diferencia, son sinónimos"
+      - value: "<span> es más moderno que <div>"
+    explanation: "<div> es un elemento de bloque (ocupa toda la línea) y <span> es en línea (ocupa solo el espacio necesario)."
+
+  - id: q2
+    type: mcq
+    question: "¿Qué atributo es obligatorio en la etiqueta <img>?"
+    options:
+      - value: "width"
+      - value: "height"
+      - value: "title"
+      - value: "alt"
+        correct: true
+    explanation: "El atributo 'alt' es obligatorio para accesibilidad, proporciona descripción alternativa si la imagen no carga."
+
+  - id: q3
+    type: code_input
+    question: "Escribe el código HTML para crear un enlace que abra en una nueva pestaña hacia 'https://github.com' con el texto 'Mi GitHub':"
+    expected_code: |
+      <a href="https://github.com" target="_blank">Mi GitHub</a>
+    partial_credit:
+      - pattern: '<a href="https://github.com"'
+        points: 40
+        feedback: "Correcto: enlace básico definido"
+      - pattern: 'target="_blank"'
+        points: 30
+        feedback: "Correcto: se abre en nueva pestaña"
+      - pattern: '>Mi GitHub</a>'
+        points: 30
+        feedback: "Correcto: texto y cierre de etiqueta"
+
+  - id: q4
+    type: code_input
+    question: "Crea una lista no ordenada con tres elementos: 'HTML', 'CSS' y 'JavaScript':"
+    expected_code: |
+      <ul>
+          <li>HTML</li>
+          <li>CSS</li>
+          <li>JavaScript</li>
+      </ul>
+    partial_credit:
+      - pattern: "<ul>"
+        points: 25
+        feedback: "Correcto: lista no ordenada iniciada"
+      - pattern: "<li>HTML</li>"
+        points: 25
+        feedback: "Correcto: primer elemento de lista"
+      - pattern: "<li>CSS</li>"
+        points: 25
+        feedback: "Correcto: segundo elemento de lista"
+      - pattern: "<li>JavaScript</li>"
+        points: 25
+        feedback: "Correcto: tercer elemento de lista"
+
+practical_exercise:
+  title: "🎨 Proyecto: Tarjeta de presentación HTML"
+  description: |-
+    **Objetivo:** Crear una página HTML con tu información personal.
+
+    **Requisitos obligatorios:**
+
+    1. **Estructura básica:**
+       - DOCTYPE, html, head, body
+       - Título de la página en `<title>`
+
+    2. **Contenido principal:**
+       - Tu nombre en un `<h1>`
+       - Una breve descripción tuya en un `<p>`
+       - Una foto tuya (puede ser placeholder) con `<img>`
+
+    3. **Información adicional:**
+       - Lista de tus habilidades/hobbies usando `<ul>`
+       - Información de contacto (email) usando `<a>`
+
+    4. **Extras opcionales:**
+       - Enlaces a tus redes sociales
+       - Una sección "Sobre mí" más detallada
+       - Lista de proyectos o logros
+
+    **Ejemplo de estructura:**
+    ```html
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Mi Tarjeta de Presentación</title>
+    </head>
+    <body>
+        <h1>Tu Nombre</h1>
+        <img src="tu-foto.jpg" alt="Mi foto" />
+        <p>Breve descripción sobre ti...</p>
+        
+        <h2>Mis Habilidades</h2>
+        <ul>
+            <li>Habilidad 1</li>
+            <li>Habilidad 2</li>
+        </ul>
+        
+        <h2>Contacto</h2>
+        <a href="mailto:tu@email.com">Escríbeme</a>
+    </body>
+    </html>
+    ```
+
+code_exercise:
+  title: "💻 Completa el código"
+  description: "Completa esta estructura HTML para una tarjeta de presentación:"
+  template: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Mi Presentación</title>
+    </head>
+    <body>
+        <!-- Escribe tu nombre como título principal -->
+        _______________
+        
+        <!-- Agrega una imagen de perfil -->
+        _______________
+        
+        <!-- Describe quién eres en un párrafo -->
+        _______________
+        
+        <!-- Crea una lista de 3 habilidades -->
+        <h2>Mis Habilidades</h2>
+        _______________
+        
+        <!-- Agrega tu email como enlace -->
+        <h2>Contacto</h2>
+        _______________
+    </body>
+    </html>
+  solution: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Mi Presentación</title>
+    </head>
+    <body>
+        <h1>Juan Pérez</h1>
+        
+        <img src="perfil.jpg" alt="Mi foto de perfil" />
+        
+        <p>Soy estudiante de programación apasionado por la tecnología y el desarrollo web.</p>
+        
+        <h2>Mis Habilidades</h2>
+        <ul>
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>JavaScript</li>
+        </ul>
+        
+        <h2>Contacto</h2>
+        <a href="mailto:juan@ejemplo.com">juan@ejemplo.com</a>
+    </body>
+    </html>
+
+validation:
+  auto_check: true
+  criteria:
+    - "Estructura HTML válida y completa"
+    - "Uso correcto de etiquetas semánticas"
+    - "Inclusión de todos los elementos requeridos"
+    - "Atributos necesarios en imágenes y enlaces"
+    - "Código limpio e indentado"
+
+hints:
+  - id: h1
+    text: "Recuerda que cada etiqueta que abres debe cerrarse, excepto las auto-cerradas como <img> y <input>."
+    penalty_percent: 0.05
+  - id: h2
+    text: "El atributo 'alt' en imágenes es obligatorio para accesibilidad."
+    penalty_percent: 0.10
+  - id: h3
+    text: "Para enlaces de email usa: href='mailto:tu@email.com'"
+    penalty_percent: 0.10

@@ -1,0 +1,564 @@
+id: "15-4"
+title: "Layout y Posicionamiento"
+type: "theory_and_practice"
+difficulty: 3
+baseXp: 40
+coins: 6
+tags:
+  - css
+  - layout
+  - flexbox
+  - grid
+  - positioning
+theory:
+  title: "Dominando el Layout: Flexbox, Grid y Positioning"
+  content: |-
+    # 🏗️ Layout y Posicionamiento
+
+    ## Display: La base de todo layout
+
+    ```css
+    .elemento {
+        display: block;      /* Ocupa toda la línea */
+        display: inline;     /* Solo ocupa su contenido */
+        display: inline-block; /* Híbrido: en línea pero con width/height */
+        display: none;       /* Oculto completamente */
+        display: flex;       /* Contenedor flexible */
+        display: grid;       /* Contenedor de grilla */
+    }
+    ```
+
+    ### Elementos block vs inline:
+    - **Block**: `<div>`, `<p>`, `<h1>`, `<section>` - Nueva línea
+    - **Inline**: `<span>`, `<a>`, `<strong>`, `<em>` - En la misma línea
+
+    ## 🔧 Position: Controlando la ubicación
+
+    ### 1. Static (por defecto)
+    ```css
+    .normal {
+        position: static; /* Flujo normal del documento */
+    }
+    ```
+
+    ### 2. Relative
+    ```css
+    .relativo {
+        position: relative;
+        top: 10px;      /* 10px desde su posición original */
+        left: 20px;     /* 20px desde su posición original */
+    }
+    ```
+
+    ### 3. Absolute
+    ```css
+    .absoluto {
+        position: absolute;
+        top: 0;         /* Relativo al contenedor posicionado más cercano */
+        right: 0;       /* Se saca del flujo normal */
+        width: 200px;
+    }
+    ```
+
+    ### 4. Fixed
+    ```css
+    .fijo {
+        position: fixed;
+        top: 0;         /* Relativo a la ventana del navegador */
+        left: 0;        /* Permanece fijo al hacer scroll */
+        width: 100%;
+    }
+    ```
+
+    ### 5. Sticky
+    ```css
+    .pegajoso {
+        position: sticky;
+        top: 20px;      /* Se vuelve fixed al alcanzar 20px del top */
+    }
+    ```
+
+    ## 🧬 Flexbox: Layout unidimensional
+
+    **Flexbox** es perfecto para organizar elementos en **una dimensión** (fila o columna).
+
+    ### Contenedor flex (padre):
+    ```css
+    .contenedor {
+        display: flex;
+        
+        /* Dirección principal */
+        flex-direction: row;        /* horizontal (default) */
+        flex-direction: column;     /* vertical */
+        flex-direction: row-reverse; /* horizontal invertido */
+        
+        /* Justificación (eje principal) */
+        justify-content: flex-start;   /* inicio (default) */
+        justify-content: center;       /* centrado */
+        justify-content: space-between; /* espacio entre elementos */
+        justify-content: space-around;  /* espacio alrededor */
+        justify-content: space-evenly;  /* espacio uniforme */
+        
+        /* Alineación (eje transversal) */
+        align-items: stretch;    /* estirar (default) */
+        align-items: flex-start; /* inicio */
+        align-items: center;     /* centrado */
+        align-items: flex-end;   /* final */
+        
+        /* Wrap */
+        flex-wrap: nowrap;  /* no envolver (default) */
+        flex-wrap: wrap;    /* envolver en nuevas líneas */
+        
+        /* Gap entre elementos */
+        gap: 20px;
+    }
+    ```
+
+    ### Elementos flex (hijos):
+    ```css
+    .elemento {
+        /* Crecer */
+        flex-grow: 1;     /* puede crecer */
+        flex-grow: 2;     /* crece el doble que otros */
+        
+        /* Encoger */
+        flex-shrink: 1;   /* puede encogerse (default) */
+        flex-shrink: 0;   /* no se encoge */
+        
+        /* Tamaño base */
+        flex-basis: 200px; /* tamaño inicial */
+        flex-basis: 30%;   /* porcentaje */
+        
+        /* Shorthand */
+        flex: 1;          /* flex-grow: 1; flex-shrink: 1; flex-basis: 0; */
+        flex: 0 1 200px;  /* grow shrink basis */
+        
+        /* Alineación individual */
+        align-self: center; /* sobrescribe align-items del padre */
+    }
+    ```
+
+    ### Ejemplos prácticos:
+
+    #### Centrar perfectamente:
+    ```css
+    .centrador {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    ```
+
+    #### Layout de 3 columnas:
+    ```css
+    .tres-columnas {
+        display: flex;
+        gap: 20px;
+    }
+
+    .columna {
+        flex: 1; /* Todas iguales */
+    }
+
+    .columna.principal {
+        flex: 2; /* Esta el doble de ancha */
+    }
+    ```
+
+    ## 🎛️ CSS Grid: Layout bidimensional
+
+    **Grid** es perfecto para layouts **bidimensionales** (filas Y columnas).
+
+    ### Contenedor grid:
+    ```css
+    .grid-contenedor {
+        display: grid;
+        
+        /* Definir columnas */
+        grid-template-columns: 200px 1fr 200px;  /* fija, flexible, fija */
+        grid-template-columns: repeat(3, 1fr);    /* 3 columnas iguales */
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* responsivo */
+        
+        /* Definir filas */
+        grid-template-rows: 100px auto 50px;
+        
+        /* Gap */
+        gap: 20px;
+        grid-gap: 20px; /* sintaxis antigua */
+        
+        /* Áreas con nombre */
+        grid-template-areas: 
+            "header header header"
+            "sidebar main main"
+            "footer footer footer";
+    }
+    ```
+
+    ### Elementos grid:
+    ```css
+    .elemento {
+        /* Posicionamiento por líneas */
+        grid-column: 1 / 3;     /* de línea 1 a 3 */
+        grid-row: 2 / 4;        /* de línea 2 a 4 */
+        
+        /* Posicionamiento por span */
+        grid-column: span 2;    /* ocupa 2 columnas */
+        grid-row: span 3;       /* ocupa 3 filas */
+        
+        /* Áreas con nombre */
+        grid-area: header;      /* usa el área 'header' */
+    }
+    ```
+
+    ### Ejemplo: Layout clásico
+    ```css
+    .layout {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        grid-template-rows: 80px 1fr 60px;
+        grid-template-areas:
+            "header header"
+            "sidebar main"
+            "footer footer";
+        min-height: 100vh;
+        gap: 10px;
+    }
+
+    .header { grid-area: header; }
+    .sidebar { grid-area: sidebar; }
+    .main { grid-area: main; }
+    .footer { grid-area: footer; }
+    ```
+
+    ## 📱 Responsive Design básico
+
+    ### Media Queries:
+    ```css
+    /* Desktop first */
+    .contenedor {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+    }
+
+    /* Tablet */
+    @media (max-width: 768px) {
+        .contenedor {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+        .contenedor {
+            padding: 10px;
+        }
+    }
+    ```
+
+    ## 🎯 ¿Cuándo usar qué?
+
+    ### Flexbox cuando:
+    - Alinear elementos en una dirección
+    - Centrar contenido
+    - Distribuir espacio entre elementos
+    - Navegaciones horizontales
+    - Cards en fila
+
+    ### Grid cuando:
+    - Layouts bidimensionales complejos
+    - Diseños con áreas específicas
+    - Grillas de productos/contenido
+    - Layouts de página completa
+
+    ### Position cuando:
+    - Elementos superpuestos
+    - Tooltips y modales
+    - Headers fijos
+    - Elementos decorativos
+
+statement: |-
+  ## 🏠 Mini-reto: Layout de perfil con sidebar
+
+  Vamos a crear un layout más complejo para tu perfil, combinando diferentes técnicas de posicionamiento.
+
+  **Tu misión:** Crear un layout de dos columnas donde mostrar tu información personal de manera organizada.
+
+questions:
+  - id: q1
+    type: mcq
+    question: "¿Cuál es la diferencia principal entre Flexbox y Grid?"
+    options:
+      - value: "Flexbox es más nuevo que Grid"
+      - value: "Flexbox es unidimensional (1D), Grid es bidimensional (2D)"
+        correct: true
+      - value: "Grid solo funciona en navegadores modernos"
+      - value: "No hay diferencia, ambos hacen lo mismo"
+    explanation: "Flexbox maneja layout en una dimensión (fila O columna), Grid maneja ambas dimensiones simultáneamente."
+
+  - id: q2
+    type: mcq
+    question: "¿Qué propiedad de Flexbox se usa para centrar elementos en el eje transversal?"
+    options:
+      - value: "justify-content"
+      - value: "align-items"
+        correct: true
+      - value: "flex-direction"
+      - value: "flex-wrap"
+    explanation: "align-items controla la alineación en el eje transversal (perpendicular al principal)."
+
+  - id: q3
+    type: code_input
+    question: "Escribe el CSS para crear un contenedor flex que centre su contenido tanto horizontal como verticalmente:"
+    expected_code: |
+      .centrador {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+      }
+    partial_credit:
+      - pattern: "display: flex"
+        points: 30
+        feedback: "Correcto: contenedor flex definido"
+      - pattern: "justify-content: center"
+        points: 35
+        feedback: "Correcto: centrado horizontal"
+      - pattern: "align-items: center"
+        points: 35
+        feedback: "Correcto: centrado vertical"
+
+  - id: q4
+    type: code_input
+    question: "Crea un grid de 3 columnas iguales con gap de 20px:"
+    expected_code: |
+      .grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 20px;
+      }
+    alternative_answers:
+      - |
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+    partial_credit:
+      - pattern: "display: grid"
+        points: 30
+        feedback: "Correcto: contenedor grid definido"
+      - pattern: "grid-template-columns.*1fr.*1fr.*1fr|repeat\\(3,\\s*1fr\\)"
+        points: 50
+        feedback: "Correcto: 3 columnas iguales"
+      - pattern: "gap: 20px"
+        points: 20
+        feedback: "Correcto: espaciado definido"
+
+practical_exercise:
+  title: "🎨 Proyecto: Layout de perfil profesional"
+  description: |-
+    **Objetivo:** Crear un layout profesional de dos columnas para mostrar tu información personal.
+
+    **Estructura requerida:**
+
+    1. **Header superior (100% ancho):**
+       - Tu nombre y título profesional
+       - Fondo de color
+       - Texto centrado
+
+    2. **Sidebar izquierdo (30% ancho):**
+       - Foto de perfil
+       - Información de contacto
+       - Lista de habilidades técnicas
+
+    3. **Contenido principal (70% ancho):**
+       - Sección "Sobre mí"
+       - Experiencia/Proyectos
+       - Educación
+
+    4. **Footer inferior (100% ancho):**
+       - Enlaces a redes sociales
+       - Copyright
+
+    **Técnicas a implementar:**
+    - CSS Grid para el layout principal
+    - Flexbox para alinear elementos dentro de secciones
+    - Posicionamiento para efectos especiales
+    - Responsive design básico
+
+    **Código base sugerido:**
+    ```html
+    <div class="layout">
+        <header class="header">
+            <h1>Tu Nombre</h1>
+            <p>Desarrollador Web Junior</p>
+        </header>
+        
+        <aside class="sidebar">
+            <img src="perfil.jpg" alt="Mi foto" class="perfil">
+            <section class="contacto">
+                <h3>Contacto</h3>
+                <p>📧 tu@email.com</p>
+                <p>📱 +123 456 789</p>
+            </section>
+            <section class="habilidades">
+                <h3>Habilidades</h3>
+                <ul>
+                    <li>HTML/CSS</li>
+                    <li>JavaScript</li>
+                    <li>React</li>
+                </ul>
+            </section>
+        </aside>
+        
+        <main class="main">
+            <section class="sobre-mi">
+                <h2>Sobre mí</h2>
+                <p>Tu descripción profesional...</p>
+            </section>
+            <section class="experiencia">
+                <h2>Experiencia</h2>
+                <div class="proyecto">
+                    <h3>Proyecto 1</h3>
+                    <p>Descripción del proyecto...</p>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="footer">
+            <p>&copy; 2024 Tu Nombre. Todos los derechos reservados.</p>
+        </footer>
+    </div>
+    ```
+
+    ```css
+    .layout {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas:
+            "header header"
+            "sidebar main"
+            "footer footer";
+        min-height: 100vh;
+        font-family: Arial, sans-serif;
+    }
+
+    .header {
+        grid-area: header;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .sidebar {
+        grid-area: sidebar;
+        background: #f8f9fa;
+        padding: 2rem;
+    }
+
+    .main {
+        grid-area: main;
+        padding: 2rem;
+    }
+
+    .footer {
+        grid-area: footer;
+        background: #343a40;
+        color: white;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .perfil {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        display: block;
+        margin: 0 auto 1rem;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .layout {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "header"
+                "sidebar"
+                "main"
+                "footer";
+        }
+    }
+    ```
+
+advanced_exercise:
+  title: "🚀 Desafío avanzado: Grid responsivo de proyectos"
+  description: |-
+    Crea una sección de proyectos que se adapte automáticamente:
+    - Desktop: 3 columnas
+    - Tablet: 2 columnas  
+    - Mobile: 1 columna
+    
+    Cada tarjeta debe tener:
+    - Imagen del proyecto
+    - Título y descripción
+    - Botones de acción
+    - Efecto hover
+
+  template: |
+    .proyectos {
+        /* Tu código de grid responsivo aquí */
+    }
+
+    .proyecto-card {
+        /* Estilo de cada tarjeta */
+    }
+
+    .proyecto-card:hover {
+        /* Efecto hover */
+    }
+
+  solution: |
+    .proyectos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    .proyecto-card {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .proyecto-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+validation:
+  auto_check: true
+  criteria:
+    - "Uso correcto de CSS Grid para layout principal"
+    - "Implementación apropiada de Flexbox en secciones"
+    - "Layout responsivo funcional"
+    - "Código CSS limpio y bien estructurado"
+    - "Diseño visual atractivo y profesional"
+
+hints:
+  - id: h1
+    text: "Para layouts de página completa, Grid es más efectivo que Flexbox."
+    penalty_percent: 0.05
+  - id: h2
+    text: "grid-template-areas hace que el código sea más legible y mantenible."
+    penalty_percent: 0.10
+  - id: h3
+    text: "Combina Grid para el layout principal y Flexbox para alinear elementos dentro de cada sección."
+    penalty_percent: 0.10

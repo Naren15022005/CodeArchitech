@@ -1,0 +1,39 @@
+id: world15
+title: "Mundo 1.5 - Aldea del Frontend"
+description: "Domina HTML y CSS para dar forma visual a tus ideas. Construye tu primera landing page."
+version: 1
+route: frontend_foundations
+emoji: "🏯"
+challenges:
+  - id: 15-1
+    required: true
+  - id: 15-2
+    required: true
+  - id: 15-3
+    required: true
+  - id: 15-4
+    required: true
+  - id: 15-5
+    required: true
+boss:
+  id: 15-boss
+  title: "Proyecto Integrador - Landing Page"
+  description: "Construye una landing page completa aplicando todos los conocimientos adquiridos"
+  type: mini_project
+  difficulty: 5
+  baseXp: 150
+  status: active
+unlock_conditions:
+  - type: world_completed
+    world: world1_js
+  - type: world_completed
+    world: world1_php
+    operator: or
+next_worlds:
+  - world2
+rewards:
+  coins: 60
+  xp: 295
+  unlocks:
+    - skin: "frontend_master"
+    - theme: "web_developer"

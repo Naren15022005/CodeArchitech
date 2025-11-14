@@ -1,0 +1,75 @@
+﻿import 'package:flutter/material.dart';
+
+class ModuleDetailScreen extends StatefulWidget {
+  final String moduleId;
+  final String title;
+  final int xp;
+  final String intro;
+  final List<String>? topics;
+
+  const ModuleDetailScreen({
+    super.key,
+    required this.moduleId,
+    required this.title,
+    required this.xp,
+    required this.intro,
+    this.topics,
+  });
+
+  @override
+  State<ModuleDetailScreen> createState() => _ModuleDetailScreenState();
+}
+
+class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF121212),
+      appBar: AppBar(
+        title: Text(widget.title),
+        backgroundColor: const Color(0xFF1E1E1E),
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Introducción',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              widget.intro,
+              style: const TextStyle(color: Colors.white70, fontSize: 16),
+            ),
+            const SizedBox(height: 24),
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('¡Módulo en desarrollo!'),
+                      backgroundColor: Colors.orange,
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00ff9d),
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                ),
+                child: const Text('Comenzar módulo'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

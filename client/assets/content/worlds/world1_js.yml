@@ -1,0 +1,32 @@
+id: world1_js
+title: "Mundo 1 - Bosque Lógico (JavaScript)"
+description: "Fundamentos del pensamiento computacional y lógica de programación usando JavaScript como herramienta de expresión."
+version: 1
+route: js
+emoji: "🌱🌲"
+challenges:
+  - id: 1-js-1
+    title: "Lógica y Pensamiento Computacional"
+    required: true
+  - id: 1-js-2
+    title: "Variables, Tipos y Operadores"
+    required: true
+  - id: 1-js-3
+    title: "Estructuras de Control y Algoritmos Básicos"
+    required: true
+boss:
+  id: 1-js-boss
+  title: "Proyecto Integrador - Simulador de Lógica"
+  description: "Crea un programa que resuelva múltiples problemas lógicos automatizadamente"
+  status: active
+unlock_conditions:
+  - type: world_completed
+    world: world0
+next_worlds:
+  - world2
+rewards:
+  coins: 40
+  xp: 75
+  unlocks:
+    - badge: "logical_thinker"
+    - skin: "programmer_apprentice"

@@ -1,0 +1,548 @@
+id: "4-5"
+title: "HTML Semántico y Accesibilidad"
+type: "theory_and_practice"
+difficulty: 2
+baseXp: 25
+coins: 3
+tags:
+  - html_semantic
+  - accessibility
+  - best_practices
+  - seo
+theory:
+  title: "HTML Semántico: Código que habla por sí mismo"
+  content: |-
+    # 🏷️ HTML Semántico y Accesibilidad
+
+    ## ¿Qué es HTML Semántico?
+
+    **HTML Semántico** significa usar las etiquetas HTML que **describen el significado** del contenido, no solo su apariencia. Es como poner etiquetas claras en los cajones de tu habitación.
+
+    ### ❌ HTML no semántico:
+    ```html
+    <div class="header">
+        <div class="nav">
+            <div class="nav-item">Inicio</div>
+            <div class="nav-item">Sobre mí</div>
+        </div>
+    </div>
+    <div class="content">
+        <div class="article">
+            <div class="title">Mi primer blog</div>
+            <div class="text">Contenido del artículo...</div>
+        </div>
+    </div>
+    <div class="footer">Copyright 2024</div>
+    ```
+
+    ### ✅ HTML semántico:
+    ```html
+    <header>
+        <nav>
+            <a href="#inicio">Inicio</a>
+            <a href="#sobre">Sobre mí</a>
+        </nav>
+    </header>
+    <main>
+        <article>
+            <h1>Mi primer blog</h1>
+            <p>Contenido del artículo...</p>
+        </article>
+    </main>
+    <footer>
+        <p>Copyright 2024</p>
+    </footer>
+    ```
+
+    ## 🏗️ Etiquetas semánticas principales
+
+    ### Estructura de página:
+    ```html
+    <header>
+        <!-- Encabezado de página o sección -->
+        <h1>Título del sitio</h1>
+        <nav>
+            <!-- Navegación principal -->
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/blog">Blog</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Contenido principal de la página -->
+        <section>
+            <!-- Sección temática -->
+            <h2>Últimas noticias</h2>
+            <article>
+                <!-- Contenido independiente -->
+                <h3>Título del artículo</h3>
+                <p>Contenido...</p>
+            </article>
+        </section>
+
+        <aside>
+            <!-- Contenido relacionado/secundario -->
+            <h3>Enlaces relacionados</h3>
+            <ul>...</ul>
+        </aside>
+    </main>
+
+    <footer>
+        <!-- Pie de página -->
+        <p>&copy; 2024 Mi Sitio Web</p>
+    </footer>
+    ```
+
+    ### Contenido específico:
+    ```html
+    <!-- Información de tiempo -->
+    <time datetime="2024-03-15T10:30:00">15 de marzo, 2024</time>
+
+    <!-- Citas -->
+    <blockquote cite="https://fuente.com">
+        <p>"La única manera de hacer un gran trabajo es amar lo que haces."</p>
+        <cite>Steve Jobs</cite>
+    </blockquote>
+
+    <!-- Abreviaciones -->
+    <abbr title="HyperText Markup Language">HTML</abbr>
+
+    <!-- Datos de contacto -->
+    <address>
+        <p>Contacto: <a href="mailto:hola@ejemplo.com">hola@ejemplo.com</a></p>
+    </address>
+
+    <!-- Detalles expandibles -->
+    <details>
+        <summary>Más información</summary>
+        <p>Contenido que se puede mostrar/ocultar</p>
+    </details>
+    ```
+
+    ## ♿ Accesibilidad Web (a11y)
+
+    La **accesibilidad** hace que tu sitio web sea usable por **todas las personas**, incluyendo aquellas con discapacidades.
+
+    ### 👁️ Para personas con discapacidad visual:
+
+    #### Imágenes descriptivas:
+    ```html
+    <!-- ❌ Mal -->
+    <img src="foto.jpg" alt="foto">
+
+    <!-- ✅ Bien -->
+    <img src="perfil.jpg" alt="María sonriendo en su oficina, con una laptop abierta">
+
+    <!-- Para imágenes decorativas -->
+    <img src="decoracion.png" alt="" role="presentation">
+    ```
+
+    #### Formularios accesibles:
+    ```html
+    <!-- Cada input debe tener su label -->
+    <form>
+        <label for="nombre">Nombre completo:</label>
+        <input type="text" id="nombre" name="nombre" required 
+               aria-describedby="nombre-ayuda">
+        <small id="nombre-ayuda">Mínimo 2 caracteres</small>
+
+        <fieldset>
+            <legend>Género</legend>
+            <input type="radio" id="masculino" name="genero" value="m">
+            <label for="masculino">Masculino</label>
+            
+            <input type="radio" id="femenino" name="genero" value="f">
+            <label for="femenino">Femenino</label>
+        </fieldset>
+
+        <button type="submit" aria-describedby="submit-help">
+            Enviar formulario
+        </button>
+        <div id="submit-help">Se enviará por email</div>
+    </form>
+    ```
+
+    ### ⌨️ Navegación por teclado:
+
+    ```html
+    <!-- Enlaces y botones deben ser focuseables -->
+    <a href="/contacto" class="boton">Contactar</a>
+    <button onclick="toggleMenu()">Abrir menú</button>
+
+    <!-- Orden lógico con tabindex -->
+    <input type="text" tabindex="1">
+    <input type="email" tabindex="2">
+    <button type="submit" tabindex="3">Enviar</button>
+
+    <!-- Skip links para navegación rápida -->
+    <a href="#contenido-principal" class="skip-link">
+        Saltar al contenido principal
+    </a>
+    ```
+
+    ### 🎯 ARIA (Accessible Rich Internet Applications)
+
+    ```html
+    <!-- Roles -->
+    <div role="button" tabindex="0">Botón personalizado</div>
+    <nav role="navigation" aria-label="Navegación principal">
+
+    <!-- Estados -->
+    <button aria-expanded="false" aria-controls="menu">
+        Menú
+    </button>
+    <ul id="menu" aria-hidden="true">...</ul>
+
+    <!-- Propiedades -->
+    <input type="password" 
+           aria-label="Contraseña" 
+           aria-required="true"
+           aria-invalid="false">
+
+    <!-- Live regions -->
+    <div aria-live="polite" id="status"></div>
+    <div aria-live="assertive" id="errors"></div>
+    ```
+
+    ## 🔍 SEO y HTML Semántico
+
+    ### Estructura de encabezados:
+    ```html
+    <h1>Título principal de la página</h1>
+        <h2>Sección importante</h2>
+            <h3>Subsección</h3>
+            <h3>Otra subsección</h3>
+        <h2>Otra sección importante</h2>
+            <h3>Subsección</h3>
+    ```
+
+    ### Meta información:
+    ```html
+    <head>
+        <title>Título descriptivo de la página</title>
+        <meta name="description" content="Descripción concisa y atractiva">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        <!-- Open Graph para redes sociales -->
+        <meta property="og:title" content="Título para compartir">
+        <meta property="og:description" content="Descripción para compartir">
+        <meta property="og:image" content="imagen-preview.jpg">
+    </head>
+    ```
+
+    ## 🎨 Separación de responsabilidades
+
+    ### HTML = Estructura
+    ```html
+    <!-- Solo define QUÉ es cada cosa -->
+    <article class="noticia">
+        <header class="noticia-header">
+            <h2 class="noticia-titulo">Título</h2>
+            <time class="noticia-fecha">2024-03-15</time>
+        </header>
+        <div class="noticia-contenido">
+            <p>Contenido...</p>
+        </div>
+    </article>
+    ```
+
+    ### CSS = Presentación
+    ```css
+    /* Solo define CÓMO se ve */
+    .noticia {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .noticia-titulo {
+        color: #333;
+        font-size: 1.5rem;
+    }
+
+    .noticia-fecha {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    ```
+
+    ### JavaScript = Comportamiento
+    ```javascript
+    // Solo define CÓMO se comporta
+    document.querySelectorAll('.noticia').forEach(noticia => {
+        noticia.addEventListener('click', () => {
+            window.location.href = noticia.dataset.url;
+        });
+    });
+    ```
+
+statement: |-
+  ## ♿ Mini-reto: Página accesible y semántica
+
+  Vamos a transformar una página HTML básica en una versión completamente accesible y semántica.
+
+  **Tu misión:** Mejorar la estructura y accesibilidad de una página web existente.
+
+questions:
+  - id: q1
+    type: mcq
+    question: "¿Cuál es la diferencia entre <section> y <article>?"
+    options:
+      - value: "No hay diferencia, son sinónimos"
+      - value: "<section> agrupa contenido temático, <article> es contenido independiente"
+        correct: true
+      - value: "<article> es más moderno que <section>"
+      - value: "<section> es solo para texto, <article> para multimedia"
+    explanation: "<section> agrupa contenido por tema, <article> es contenido que puede existir independientemente (como un post de blog)."
+
+  - id: q2
+    type: mcq
+    question: "¿Qué atributo es esencial para las imágenes en términos de accesibilidad?"
+    options:
+      - value: "src"
+      - value: "width"
+      - value: "alt"
+        correct: true
+      - value: "title"
+    explanation: "El atributo 'alt' proporciona texto alternativo para lectores de pantalla cuando la imagen no puede ser vista."
+
+  - id: q3
+    type: code_input
+    question: "Escribe el HTML semántico para un formulario de login accesible con campos de usuario y contraseña:"
+    expected_code: |
+      <form>
+          <label for="usuario">Usuario:</label>
+          <input type="text" id="usuario" name="usuario" required>
+          
+          <label for="password">Contraseña:</label>
+          <input type="password" id="password" name="password" required>
+          
+          <button type="submit">Iniciar sesión</button>
+      </form>
+    partial_credit:
+      - pattern: "<label for=\"usuario\">.*</label>"
+        points: 25
+        feedback: "Correcto: label asociado al campo usuario"
+      - pattern: "<input.*id=\"usuario\""
+        points: 25
+        feedback: "Correcto: campo usuario con id"
+      - pattern: "<label for=\"password\">.*</label>"
+        points: 25
+        feedback: "Correcto: label asociado al campo contraseña"
+      - pattern: "<input.*type=\"password\""
+        points: 25
+        feedback: "Correcto: campo de contraseña apropiado"
+
+  - id: q4
+    type: code_input
+    question: "Crea la estructura semántica básica de una página web (header, main, footer):"
+    expected_code: |
+      <header>
+          <nav>
+              <!-- navegación -->
+          </nav>
+      </header>
+      <main>
+          <!-- contenido principal -->
+      </main>
+      <footer>
+          <!-- pie de página -->
+      </footer>
+    partial_credit:
+      - pattern: "<header>"
+        points: 30
+        feedback: "Correcto: header semántico"
+      - pattern: "<main>"
+        points: 40
+        feedback: "Correcto: contenido principal"
+      - pattern: "<footer>"
+        points: 30
+        feedback: "Correcto: footer semántico"
+
+practical_exercise:
+  title: "🔧 Proyecto: Refactoring semántico"
+  description: |-
+    **Objetivo:** Transformar una página HTML no semántica en una versión totalmente accesible.
+
+    **Página original (problemática):**
+    ```html
+    <div class="top">
+        <div class="logo">Mi Blog</div>
+        <div class="menu">
+            <div class="menu-item">Inicio</div>
+            <div class="menu-item">Blog</div>
+            <div class="menu-item">Contacto</div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="post">
+            <div class="post-title">Mi primer artículo</div>
+            <div class="post-date">15/03/2024</div>
+            <img src="imagen.jpg">
+            <div class="post-text">
+                Lorem ipsum dolor sit amet...
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="widget">
+                <div class="widget-title">Categorías</div>
+                <div class="widget-list">
+                    <div>Tecnología</div>
+                    <div>Diseño</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom">
+        Copyright 2024
+    </div>
+    ```
+
+    **Tu tarea:** Reescribir usando:
+
+    1. **Etiquetas semánticas apropiadas**
+    2. **Accesibilidad completa**
+    3. **Formulario de contacto accesible**
+    4. **Navegación por teclado**
+    5. **Atributos ARIA cuando sea necesario**
+
+    **Elementos requeridos:**
+    - Estructura semántica correcta
+    - Navegación accesible
+    - Imágenes con alt descriptivo
+    - Formulario de contacto completo
+    - Skip links
+    - Jerarquía de encabezados lógica
+
+refactoring_exercise:
+  title: "🏗️ Ejercicio de refactoring"
+  original_code: |
+    <div class="page">
+        <div class="header">
+            <div class="logo">TechBlog</div>
+            <div class="nav">
+                <div onclick="goTo('home')">Inicio</div>
+                <div onclick="goTo('about')">Acerca</div>
+                <div onclick="goTo('contact')">Contacto</div>
+            </div>
+        </div>
+        
+        <div class="main">
+            <div class="article">
+                <div class="title">Introducción a CSS Grid</div>
+                <div class="date">Marzo 15, 2024</div>
+                <img src="grid.jpg">
+                <div class="content">
+                    CSS Grid es una herramienta poderosa...
+                </div>
+            </div>
+            
+            <div class="form">
+                <div class="form-title">Suscríbete</div>
+                <input placeholder="Tu email">
+                <div class="button">Suscribir</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            © 2024 TechBlog
+        </div>
+    </div>
+
+  improved_code: |
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Introducción a CSS Grid - TechBlog</title>
+        <meta name="description" content="Aprende los fundamentos de CSS Grid en este artículo completo">
+    </head>
+    <body>
+        <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+        
+        <header>
+            <h1>TechBlog</h1>
+            <nav aria-label="Navegación principal">
+                <ul>
+                    <li><a href="/" aria-current="page">Inicio</a></li>
+                    <li><a href="/about">Acerca</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </nav>
+        </header>
+        
+        <main id="main-content">
+            <article>
+                <header>
+                    <h1>Introducción a CSS Grid</h1>
+                    <time datetime="2024-03-15">15 de marzo, 2024</time>
+                </header>
+                <img src="grid.jpg" alt="Diagrama explicativo del sistema de grillas CSS Grid mostrando filas y columnas">
+                <div>
+                    <p>CSS Grid es una herramienta poderosa...</p>
+                </div>
+            </article>
+            
+            <aside>
+                <form aria-labelledby="subscription-heading">
+                    <h2 id="subscription-heading">Suscríbete al newsletter</h2>
+                    <label for="email">Correo electrónico:</label>
+                    <input type="email" 
+                           id="email" 
+                           name="email" 
+                           required
+                           aria-describedby="email-help">
+                    <small id="email-help">Enviamos máximo 1 email por semana</small>
+                    <button type="submit">Suscribirse</button>
+                </form>
+            </aside>
+        </main>
+        
+        <footer>
+            <p>&copy; 2024 TechBlog. Todos los derechos reservados.</p>
+        </footer>
+    </body>
+    </html>
+
+accessibility_checklist:
+  title: "✅ Lista de verificación de accesibilidad"
+  items:
+    - "Todas las imágenes tienen atributo alt descriptivo"
+    - "Formularios tienen labels asociados correctamente"
+    - "Jerarquía de encabezados es lógica (h1 → h2 → h3)"
+    - "Enlaces y botones son focuseables por teclado"
+    - "Colores tienen suficiente contraste"
+    - "Contenido es navegable solo con teclado"
+    - "Página tiene título descriptivo"
+    - "Idioma del documento está declarado"
+    - "Formularios tienen validación clara"
+    - "Skip links para navegación rápida"
+
+validation:
+  auto_check: true
+  criteria:
+    - "Uso correcto de etiquetas semánticas HTML5"
+    - "Implementación apropiada de accesibilidad"
+    - "Formularios completamente accesibles"
+    - "Navegación funcional por teclado"
+    - "Código válido y bien estructurado"
+    - "Meta información apropiada"
+
+hints:
+  - id: h1
+    text: "Cada formulario debe tener labels asociados a sus inputs usando 'for' e 'id'."
+    penalty_percent: 0.05
+  - id: h2
+    text: "La jerarquía de encabezados debe ser lógica: h1 para el título principal, h2 para secciones, etc."
+    penalty_percent: 0.10
+  - id: h3
+    text: "Skip links permiten a usuarios de teclado saltar directamente al contenido principal."
+    penalty_percent: 0.10

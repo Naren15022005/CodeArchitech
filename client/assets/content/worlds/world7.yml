@@ -1,0 +1,20 @@
+id: world7
+title: "Mundo 7 - Arquitectura & Operaciones"
+description: "Conceptos clave de arquitectura de software, CI/CD, despliegues y observabilidad."
+version: 1
+route: world7_architecture
+emoji: "🏗️"
+challenges: []
+boss:
+  id: 7-boss
+  title: "Proyecto Arquitectura"
+  description: "Diseña la arquitectura y un pipeline básico para una pequeña app."
+  type: mini_project
+  difficulty: 6
+  baseXp: 300
+  status: active
+unlock_conditions: []
+next_worlds: []
+rewards:
+  coins: 100
+  xp: 400

@@ -1,0 +1,29 @@
+id: "1-js-1"
+title: "JS: ES6 y sintaxis moderna"
+type: "mcq+coding"
+difficulty: 2
+baseXp: 15
+tags:
+  - javascript
+  - es6
+statement: |-
+  (MCQ) ¿Cuál es la diferencia principal entre `var`, `let` y `const` en alcance y mutabilidad?
+  (Coding) Implementa `flatten(arr)` que aplana un array de profundidad 1.
+mcq_options:
+  - value: "No hay diferencias reales entre var, let y const"
+  - value: "let/const son block scoped; var es function scoped"
+    correct: true
+  - value: "const crea variables mutables siempre"
+  - value: "var es siempre inmutable"
+interface:
+  js: "function flatten(arr) { /* ... */ }"
+  python: null
+coding_tests:
+  - input: [1,[2,3],4]
+    output: [1,2,3,4]
+  - input: []
+    output: []
+hints:
+  - id: h1
+    text: "Para el coding, usa concat + spread o flat nivel 1."
+    penalty_percent: 0.10

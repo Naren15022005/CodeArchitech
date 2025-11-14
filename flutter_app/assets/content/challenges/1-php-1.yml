@@ -1,0 +1,30 @@
+id: "1-php-1"
+title: "PHP moderno (8+) — sintaxis y tipado"
+type: "mcq+coding"
+difficulty: 2
+baseXp: 12
+tags:
+  - php
+  - basics
+statement: |-
+  (MCQ) En PHP 8, ¿qué ventaja traen los type hints escalares en funciones?
+mcq_options:
+  - value: "Rendimiento garantizado"
+  - value: "Validación temprana y mejor documentación"
+    correct: true
+  - value: "Elimina necesidad de excepciones"
+  - value: "Ninguna"
+statement_coding: |-
+  Escribe una función `sumArray(array $arr): int` que sume enteros y devuelva 0 si está vacío.
+interface:
+  php: "function sumArray(array $arr): int { /* ... */ }"
+  js: null
+coding_tests:
+  - input: [1,2,3]
+    output: 6
+  - input: []
+    output: 0
+hints:
+  - id: h1
+    text: "Usa array_sum o un loop; respeta las firmas de tipo."
+    penalty_percent: 0.10

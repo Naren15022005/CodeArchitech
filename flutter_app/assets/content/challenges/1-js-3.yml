@@ -1,0 +1,19 @@
+id: "1-js-3"
+title: "DOM y eventos (mini-proyecto)"
+type: "mini-project"
+difficulty: 3
+baseXp: 20
+tags:
+  - frontend
+  - dom
+  - events
+statement: |-
+  Crea una pequeña página con: un input de texto, un botón “Añadir” y una lista. Al pulsar el botón se añade el texto como `li` y se limpia el input. No añadir cadenas vacías.
+acceptance_criteria:
+  - Agrega elementos a la lista
+  - No permite valores vacíos
+  - Limpia el input tras añadir
+hints:
+  - id: h1
+    text: "Usa createElement, appendChild y addEventListener."
+    penalty_percent: 0.10

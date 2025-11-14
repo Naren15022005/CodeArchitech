@@ -1,0 +1,25 @@
+id: "0-6"
+title: "Complejidad (Big O)"
+type: "mcq"
+difficulty: 3
+baseXp: 12
+tags:
+  - complexity
+  - analysis
+statement: |-
+  ¿Cuál es la complejidad temporal (Big-O) del siguiente código en términos de n?
+  ```
+  for i from 1 to n:
+    for j from 1 to n:
+      print(i,j)
+  ```
+options:
+  - value: "O(n)"
+  - value: "O(n log n)"
+  - value: "O(n^2)"
+    correct: true
+  - value: "O(2^n)"
+hints:
+  - id: h1
+    text: "Dos bucles anidados de 1..n ⇒ n * n."
+    penalty_percent: 0.10

@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import '../models/challenge.dart';
+import '../state/app_state.dart';
+
+class ModuleDetailScreen extends StatefulWidget {
+  final String moduleId; // e.g., world0:m1:practice
+  final String title;
+  final int xp;
+  final String intro; // brief intro/description
+  final List<String>? topics;
+
+  const ModuleDetailScreen({
+    super.key,
+    required this.moduleId,
+    required this.title,
+    required this.xp,
+    required this.intro,
+    this.topics,
+  });
+
+  @override
+  State<ModuleDetailScreen> createState() => _ModuleDetailScreenState();
+}
+
+class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
+  double _passThreshold = 0.7; // default 70%
+
+  late final List<_QuizQuestion> _quiz;
+  late final List<int?> _answers; // selected option index per question
+  bool _submitted = false;
+  double _correctness = 0;
+  AttemptResult? _result;
+  bool _isCuratedM0M1 = false;
+  int _step = 0; // 0: theory, 1: exam (only for curated modules)
+
+  @override
+  void initState() {
+    super.initState();
+    _isCuratedM0M1 = widget.moduleId == 'world0:m1:practice';
+    if (_isCuratedM0M1) {
+      _passThreshold = 0.8; // 80% for Mundo 0 — Módulo 0.1
+      _quiz = _buildCuratedQuizM0M1();
+    } else {
+      _quiz = _buildQuizFromTopics(widget.topics);
+    }
+    _answers = List<int?>.filled(_quiz.length, null, growable: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF121212),
+      appBar: AppBar(
+        title: Text(widget.title),
+        backgroundColor: const Color(0xFF1E1E1E),
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: _isCuratedM0M1 ? _buildCuratedBody() : _buildDefaultBody(),
+      ),
+    );
+  }
+
+  // ----- Curated flow for Mundo 0 — Módulo 0.1 -----
+  List<Widget> _buildCuratedTheoryM0M1() {
+    return [
+      const Text(
+        'Bienvenida & Mentalidad de Ingeniero',
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF00ff9d),
+        ),
+      ),
+      const SizedBox(height: 8),
+... (backup content)

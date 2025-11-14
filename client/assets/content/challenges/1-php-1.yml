@@ -1,0 +1,269 @@
+id: "1-php-1"
+title: "Módulo 1: Lógica y Pensamiento Computacional"
+type: "theory+mcq+coding"
+difficulty: 2
+baseXp: 25
+tags:
+  - pensamiento_computacional
+  - logica
+  - algoritmos
+  - php
+
+theory: |-
+  # 🧠 Lógica y Pensamiento Computacional
+
+  ## ¿Qué es el Pensamiento Computacional?
+
+  El **pensamiento computacional** es una metodología para resolver problemas que se puede aplicar a cualquier área. No se trata solo de programar, sino de **pensar como un científico de la computación**. Se basa en cuatro pilares fundamentales:
+
+  ### 1. 🔍 Descomposición
+  **Dividir un problema complejo en partes más pequeñas y manejables.**
+
+  **Ejemplo del mundo real:** Organizar una fiesta
+  - Problema complejo: "Organizar una fiesta de cumpleaños"
+  - Descomposición:
+    - Decidir la fecha y lugar
+    - Hacer lista de invitados
+    - Planear la comida
+    - Organizar entretenimiento
+    - Decorar el espacio
+
+  **En programación:** Calcular el promedio de calificaciones de estudiantes
+  ```php
+  <?php
+  // Problema: Calcular promedio de calificaciones
+  // Descomposición:
+  // 1. Obtener todas las calificaciones
+  // 2. Sumar todas las calificaciones  
+  // 3. Contar cuántas calificaciones hay
+  // 4. Dividir suma entre cantidad
+  
+  function calcularPromedio(array $calificaciones): float {
+      $suma = 0;                          // Paso 1: Preparar acumulador
+      
+      foreach($calificaciones as $calificacion) {
+          $suma += $calificacion;         // Paso 2: Sumar cada calificación
+      }
+      
+      $cantidad = count($calificaciones); // Paso 3: Contar elementos
+      $promedio = $suma / $cantidad;      // Paso 4: Calcular promedio
+      
+      return $promedio;
+  }
+  ?>
+  ```
+
+  ### 2. 🔍 Reconocimiento de Patrones
+  **Identificar similitudes y regularidades en los datos o procesos.**
+
+  **Ejemplo:** En la secuencia 2, 4, 6, 8, 10... reconocemos el patrón de números pares.
+
+  **En programación:** Encontrar el número mayor en una lista
+  ```php
+  <?php
+  // Patrón: "Comparar cada elemento con el mejor candidato actual"
+  function encontrarMaximo(array $numeros): int {
+      $maximo = $numeros[0];  // Empezar con el primero como candidato
+      
+      for($i = 1; $i < count($numeros); $i++) {
+          if($numeros[$i] > $maximo) {  // PATRÓN: Si encuentro algo mejor,
+              $maximo = $numeros[$i];   // lo convierto en el nuevo candidato
+          }
+      }
+      
+      return $maximo;
+  }
+  ?>
+  ```
+
+  ### 3. 🔍 Abstracción
+  **Enfocarse en los aspectos importantes, ignorando detalles irrelevantes.**
+
+  **En programación:** Crear funciones reutilizables
+  ```php
+  <?php
+  // Abstracción: Una función que valida si algo "es válido"
+  // Sin importar qué estemos validando específicamente
+  function esValido($valor, array $validadores): bool {
+      foreach($validadores as $validador) {
+          if(!$validador($valor)) {
+              return false;
+          }
+      }
+      return true;
+  }
+  
+  // Uso específico: validar email
+  $validadoresEmail = [
+      fn($email) => str_contains($email, '@'),
+      fn($email) => strlen($email) > 5,
+      fn($email) => !str_contains($email, ' ')
+  ];
+  
+  var_dump(esValido("usuario@ejemplo.com", $validadoresEmail)); // true
+  ?>
+  ```
+
+  ## 🧮 Operadores Lógicos y Relacionales
+
+  ### Operadores Relacionales (Comparación)
+  ```php
+  <?php
+  $edad = 18;
+  $esEstudiante = true;
+  
+  var_dump($edad == 18);    // bool(true) (igual en valor)
+  var_dump($edad === "18"); // bool(false) (igual en valor Y tipo)
+  var_dump($edad != 20);    // bool(true) (diferente)
+  var_dump($edad > 16);     // bool(true) (mayor que)
+  var_dump($edad >= 18);    // bool(true) (mayor o igual)
+  var_dump($edad < 21);     // bool(true) (menor que)
+  var_dump($edad <= 18);    // bool(true) (menor o igual)
+  ?>
+  ```
+
+  ### Operadores Lógicos
+  ```php
+  <?php
+  $tieneLicencia = true;
+  $edad = 18;
+  $tieneVehiculo = false;
+  
+  // AND (&&) - TODAS las condiciones deben ser verdaderas
+  $puedeConducir = $tieneLicencia && $edad >= 16;
+  var_dump($puedeConducir); // bool(true)
+  
+  // OR (||) - AL MENOS UNA condición debe ser verdadera  
+  $puedeViajar = $tieneVehiculo || $tieneLicencia;
+  var_dump($puedeViajar); // bool(true)
+  
+  // NOT (!) - Invierte el valor lógico
+  $esMenorDeEdad = !($edad >= 18);
+  var_dump($esMenorDeEdad); // bool(false)
+  ?>
+  ```
+
+  ## 🎯 De Pseudocódigo a Código Real
+
+  ### Ejercicio 1: Determinar si un número es par o impar
+  
+  **Código PHP:**
+  ```php
+  <?php
+  function esParOImpar(int $numero): string {
+      if ($numero % 2 === 0) {
+          return "El número es par";
+      } else {
+          return "El número es impar";
+      }
+  }
+  
+  // Uso
+  echo esParOImpar(8);  // "El número es par"
+  echo esParOImpar(7);  // "El número es impar"
+  ?>
+  ```
+
+  ### Ejercicio 2: Encontrar el mínimo de tres números
+
+  **Código PHP:**
+  ```php
+  <?php
+  function encontrarMinimo(int $num1, int $num2, int $num3): int {
+      $minimo = $num1;
+      
+      if ($num2 < $minimo) {
+          $minimo = $num2;
+      }
+      
+      if ($num3 < $minimo) {
+          $minimo = $num3;
+      }
+      
+      return $minimo;
+  }
+  
+  // Alternativa usando min()
+  function encontrarMinimoV2(int $num1, int $num2, int $num3): int {
+      return min($num1, $num2, $num3);
+  }
+  ?>
+  ```
+
+  ## 🧩 Acertijos Lógicos con Código
+
+  ### Acertijo 1: El Problema de las Edades
+  ```php
+  <?php
+  function resolverEdades(): array {
+      // Variables: $luisEdad = x, $anaEdad = 2x
+      // Ecuación: (x + 10) + (2x + 10) = 50
+      // Simplificando: 3x + 20 = 50
+      // Por lo tanto: 3x = 30, x = 10
+      
+      $luisEdad = 10;
+      $anaEdad = 2 * $luisEdad;
+      
+      // Verificación
+      $sumaEn10Anos = ($luisEdad + 10) + ($anaEdad + 10);
+      
+      echo "Luis: {$luisEdad} años\n";
+      echo "Ana: {$anaEdad} años\n";
+      echo "Suma en 10 años: {$sumaEn10Anos}\n";
+      
+      return ['luis' => $luisEdad, 'ana' => $anaEdad];
+  }
+  ?>
+  ```
+
+  ## 🔥 Ejercicios Dinámicos
+
+  **¡Ahora es tu turno!** Practica estos conceptos con los ejercicios interactivos a continuación.
+
+statement: |-
+  **Pregunta Teórica:**
+  ¿Cuál de los siguientes ejemplos representa mejor el concepto de "abstracción" en pensamiento computacional?
+
+mcq_options:
+  - value: "Memorizar todas las líneas de código de un programa"
+  - value: "Crear una función que ordena cualquier tipo de lista, sin importar si contiene números, palabras o fechas"
+    correct: true
+  - value: "Escribir código sin comentarios para que sea más rápido"
+  - value: "Usar siempre el mismo algoritmo sin importar el problema"
+
+coding_statement: |-
+  **Ejercicio de Programación:**
+  
+  Implementa la función `resolverAcertijo()` que resuelve el siguiente acertijo lógico:
+  
+  "Tres números a, b, c tienen las siguientes propiedades:
+   - La suma de los tres es 15
+   - El segundo número es el doble del primero
+   - El tercer número es 3 más que el primero
+   
+   Encuentra los valores de a, b, c que cumplen estas condiciones."
+   
+  La función debe retornar un array asociativo con las claves 'a', 'b', 'c'.
+
+interface:
+  php: |-
+    function resolverAcertijo(): array {
+        // Usa lógica matemática para encontrar a, b, c
+        // Pista: Si $a es el primer número, entonces:
+        // $a + 2*$a + ($a+3) = 15
+        
+        return ['a' => ?, 'b' => ?, 'c' => ?];
+    }
+
+coding_tests:
+  - input: []
+    output: {'a': 3, 'b': 6, 'c': 6}
+    description: "Los números que suman 15 con las condiciones dadas"
+
+hints:
+  - id: h1
+    text: "Plantea la ecuación: a + 2a + (a + 3) = 15, luego simplifica para encontrar 'a'"
+    penalty_percent: 0.15
+  - id: h2
+    text: "Una vez que encuentres a = 3, calcula b = 2*a y c = a + 3"
+    penalty_percent: 0.25

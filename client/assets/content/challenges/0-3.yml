@@ -1,0 +1,27 @@
+id: "0-3"
+title: "Funciones y modularidad"
+type: "coding"
+difficulty: 2
+baseXp: 12
+tags:
+  - functions
+  - basics
+statement: |-
+  Implementa una función `isPalindrome(s)` que reciba una cadena `s` y devuelva `true` si es palíndromo (ignorando mayúsculas y espacios), `false` en caso contrario.
+  Debe considerar cadenas vacías como palíndromos.
+interface:
+  js: "function isPalindrome(s) { /* ... */ }"
+  python: "def is_palindrome(s):"
+tests:
+  - input: "ana"
+    output: true
+  - input: "An a"
+    output: true
+  - input: "test"
+    output: false
+  - input: ""
+    output: true
+hints:
+  - id: h1
+    text: "Convierte a minúsculas y elimina espacios antes de comprobar."
+    penalty_percent: 0.15

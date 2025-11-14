@@ -1,0 +1,14 @@
+id: world2
+title: "Mundo 2 - Ingeniería de Software"
+description: "Principios SOLID, patrones y refactorización para bases de diseño robustas."
+version: 1
+route: core
+status: placeholder
+note: "Contenido detallado pendiente; se añadirá tras validar Mundo 0 y Mundo 1."
+unlock_conditions:
+  - type: any_route_completed
+    routes:
+      - js
+      - php
+next_worlds:
+  - world3

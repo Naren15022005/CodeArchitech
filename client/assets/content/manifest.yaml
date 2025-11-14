@@ -1,0 +1,20 @@
+challenges:
+  - 0-1.yml
+  - 0-2.yml
+  - 0-3.yml
+  - 0-4.yml
+  - 0-5.yml
+  - 0-6.yml
+  - 1-js-1.yml
+  - 1-js-2.yml
+  - 1-js-3.yml
+  - 1-php-1.yml
+  - 1-php-2.yml
+  - 1-php-3.yml
+worlds:
+  - world0.yml
+  - world1_js.yml
+  - world1_php.yml
+  - world2.yml
+  - world5.yml
+  - world7.yml

@@ -1,0 +1,21 @@
+id: world1_php
+title: "Mundo 1 - Ruta PHP"
+description: "Ruta PHP moderna: tipado, OOP, ecosistema y CRUD con Laravel."
+version: 1
+route: php
+challenges:
+  - id: 1-php-1
+    required: true
+  - id: 1-php-2
+    required: true
+  - id: 1-php-3
+    required: true
+boss:
+  id: 1-php-boss
+  status: placeholder
+  note: "Pendiente de definir (Mini-app Laravel)."
+unlock_conditions:
+  - type: world_completed
+    world: world0
+next_worlds:
+  - world2

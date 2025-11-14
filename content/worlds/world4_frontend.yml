@@ -1,0 +1,29 @@
+id: world4
+title: "Mundo 4 - Frontend Profesional"
+description: "Desarrollo frontend profesional con HTML5, CSS3, responsive design y mejores prácticas."
+version: 1
+route: frontend
+challenges:
+  - id: 4-frontend-1
+    required: true
+  - id: 4-frontend-2
+    required: true
+  - id: 4-frontend-3
+    required: true
+  - id: 4-frontend-4
+    required: true
+  - id: 4-frontend-5
+    required: true
+  - id: 4-frontend-6
+    required: true
+boss:
+  id: 4-frontend-boss
+  status: placeholder
+  note: "Proyecto final de frontend profesional"
+unlock_conditions:
+  - type: world_completed
+    world: world2
+  - type: world_completed
+    world: world3
+next_worlds:
+  - world5

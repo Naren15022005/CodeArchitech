@@ -1,0 +1,514 @@
+id: "05-3"
+title: "CSS Esencial"
+type: "theory_and_practice"
+difficulty: 2
+baseXp: 35
+coins: 5
+tags:
+  - css
+  - styles
+  - selectors
+  - box_model
+theory:
+  title: "CSS: Dando vida visual a la web"
+  content: |-
+    # 🎨 CSS Esencial
+
+    ## ¿Qué es CSS?
+
+    **CSS (Cascading Style Sheets)** es el lenguaje que define la **presentación visual** de las páginas web. Mientras HTML es la estructura, CSS es la decoración.
+
+    ## 📝 Sintaxis básica de CSS
+
+    ```css
+    selector {
+        propiedad: valor;
+        otra-propiedad: otro-valor;
+    }
+    ```
+
+    ### Ejemplo:
+    ```css
+    h1 {
+        color: blue;
+        font-size: 24px;
+        text-align: center;
+    }
+    ```
+
+    ## 🎯 Tipos de selectores
+
+    ### 1. Selector de etiqueta
+    ```css
+    p {
+        color: gray;
+    }
+    /* Afecta a TODOS los párrafos */
+    ```
+
+    ### 2. Selector de clase (.)
+    ```css
+    .destacado {
+        background-color: yellow;
+        font-weight: bold;
+    }
+    ```
+    ```html
+    <p class="destacado">Texto resaltado</p>
+    ```
+
+    ### 3. Selector de ID (#)
+    ```css
+    #encabezado {
+        background-color: navy;
+        color: white;
+    }
+    ```
+    ```html
+    <div id="encabezado">Header único</div>
+    ```
+
+    ### 4. Selectores combinados
+    ```css
+    /* Descendiente */
+    .contenedor p {
+        margin: 20px;
+    }
+
+    /* Múltiples clases */
+    .boton.primario {
+        background: blue;
+        color: white;
+    }
+
+    /* Pseudo-clases */
+    a:hover {
+        color: red;
+    }
+    ```
+
+    ## 🌈 Colores en CSS
+
+    ```css
+    /* Nombres de colores */
+    color: red;
+    color: blue;
+
+    /* Hexadecimal */
+    color: #FF0000;  /* rojo */
+    color: #00FF00;  /* verde */
+    color: #0000FF;  /* azul */
+
+    /* RGB */
+    color: rgb(255, 0, 0);     /* rojo */
+    color: rgba(255, 0, 0, 0.5); /* rojo semi-transparente */
+
+    /* HSL */
+    color: hsl(0, 100%, 50%);    /* rojo */
+    color: hsla(0, 100%, 50%, 0.5); /* rojo semi-transparente */
+    ```
+
+    ## ✏️ Tipografía
+
+    ```css
+    .texto {
+        /* Familia de fuente */
+        font-family: 'Arial', 'Helvetica', sans-serif;
+        
+        /* Tamaño */
+        font-size: 16px;          /* píxeles */
+        font-size: 1.2em;         /* relativo al padre */
+        font-size: 1.2rem;        /* relativo a la raíz */
+        
+        /* Peso */
+        font-weight: normal;      /* 400 */
+        font-weight: bold;        /* 700 */
+        font-weight: 300;         /* específico */
+        
+        /* Estilo */
+        font-style: normal;
+        font-style: italic;
+        
+        /* Alineación */
+        text-align: left;
+        text-align: center;
+        text-align: right;
+        text-align: justify;
+        
+        /* Decoración */
+        text-decoration: none;
+        text-decoration: underline;
+        text-decoration: line-through;
+    }
+    ```
+
+    ## 📦 Box Model (Modelo de caja)
+
+    **TODO elemento HTML es una caja rectangular** con 4 capas:
+
+    ```
+    ┌─────────── margin ────────────┐
+    │ ┌────────── border ─────────┐ │
+    │ │ ┌─────── padding ──────┐ │ │
+    │ │ │                     │ │ │
+    │ │ │      CONTENT        │ │ │
+    │ │ │                     │ │ │
+    │ │ └─────────────────────┘ │ │
+    │ └─────────────────────────┘ │
+    └─────────────────────────────┘
+    ```
+
+    ### 1. Content (Contenido)
+    ```css
+    .caja {
+        width: 200px;
+        height: 100px;
+    }
+    ```
+
+    ### 2. Padding (Relleno interno)
+    ```css
+    .caja {
+        padding: 20px;              /* todos los lados */
+        padding: 10px 20px;         /* vertical | horizontal */
+        padding: 10px 15px 20px 25px; /* arriba | derecha | abajo | izquierda */
+        
+        /* Individual */
+        padding-top: 10px;
+        padding-right: 15px;
+        padding-bottom: 20px;
+        padding-left: 25px;
+    }
+    ```
+
+    ### 3. Border (Borde)
+    ```css
+    .caja {
+        border: 2px solid black;
+        border: 1px dashed red;
+        border: 3px dotted blue;
+        
+        /* Partes individuales */
+        border-width: 2px;
+        border-style: solid;
+        border-color: black;
+        
+        /* Lados específicos */
+        border-top: 1px solid gray;
+        border-radius: 10px;        /* esquinas redondeadas */
+    }
+    ```
+
+    ### 4. Margin (Margen externo)
+    ```css
+    .caja {
+        margin: 20px;               /* todos los lados */
+        margin: 10px auto;          /* vertical | horizontal centrado */
+        margin: 10px 15px 20px 25px; /* arriba | derecha | abajo | izquierda */
+        
+        /* Individual */
+        margin-top: 10px;
+        margin-bottom: 20px;
+        margin-left: auto;          /* empuja a la derecha */
+        margin-right: auto;         /* empuja a la izquierda */
+    }
+    ```
+
+    ## 🖼️ Fondos
+
+    ```css
+    .elemento {
+        /* Color sólido */
+        background-color: lightblue;
+        
+        /* Imagen */
+        background-image: url('imagen.jpg');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        
+        /* Shorthand */
+        background: lightblue url('imagen.jpg') no-repeat center/cover;
+    }
+    ```
+
+    ## 📏 Unidades de medida
+
+    ### Absolutas:
+    - **px**: píxeles (más común)
+    - **cm, mm, in**: centímetros, milímetros, pulgadas
+
+    ### Relativas:
+    - **%**: porcentaje del contenedor padre
+    - **em**: relativo al font-size del elemento padre
+    - **rem**: relativo al font-size del elemento raíz
+    - **vw, vh**: porcentaje del viewport (pantalla)
+
+    ```css
+    .ejemplos {
+        width: 300px;      /* 300 píxeles */
+        width: 50%;        /* 50% del contenedor padre */
+        width: 20em;       /* 20 veces el tamaño de fuente */
+        width: 100vw;      /* 100% del ancho de pantalla */
+        
+        font-size: 1.2rem; /* 1.2 veces el tamaño base */
+        margin: 2em;       /* 2 veces el tamaño de fuente actual */
+    }
+    ```
+
+statement: |-
+  ## 🎨 Mini-reto: Estilizando tu tarjeta de presentación
+
+  Ahora que sabes HTML y CSS, vamos a dar vida visual a la tarjeta de presentación que creaste antes.
+
+  **Tu misión:** Aplicar estilos CSS para hacer tu tarjeta más atractiva y profesional.
+
+questions:
+  - id: q1
+    type: mcq
+    question: "¿Cuál es la diferencia entre margin y padding?"
+    options:
+      - value: "Margin es para el interior del elemento, padding para el exterior"
+      - value: "Margin es para el exterior del elemento, padding para el interior"
+        correct: true
+      - value: "No hay diferencia, ambos hacen lo mismo"
+      - value: "Margin es solo para texto, padding para imágenes"
+    explanation: "Margin es el espacio EXTERIOR (fuera del borde), padding es el espacio INTERIOR (dentro del borde)."
+
+  - id: q2
+    type: mcq
+    question: "¿Qué selector CSS tiene mayor especificidad?"
+    options:
+      - value: "Selector de etiqueta (p)"
+      - value: "Selector de clase (.clase)"
+      - value: "Selector de ID (#id)"
+        correct: true
+      - value: "Todos tienen la misma especificidad"
+    explanation: "Orden de especificidad: ID (#) > Clase (.) > Etiqueta. Los IDs son únicos y tienen mayor peso."
+
+  - id: q3
+    type: code_input
+    question: "Escribe el CSS para centrar un elemento horizontalmente usando margin:"
+    expected_code: |
+      margin: 0 auto;
+    alternative_answers:
+      - "margin-left: auto; margin-right: auto;"
+      - "margin: auto;"
+    partial_credit:
+      - pattern: "margin.*auto"
+        points: 80
+        feedback: "Correcto: usas auto para centrar"
+      - pattern: "auto"
+        points: 50
+        feedback: "Correcto: auto es clave para centrar"
+
+  - id: q4
+    type: code_input
+    question: "Crea una regla CSS que haga todos los párrafos con clase 'destacado' tengan fondo amarillo y texto en negrita:"
+    expected_code: |
+      .destacado {
+          background-color: yellow;
+          font-weight: bold;
+      }
+    partial_credit:
+      - pattern: "\.destacado"
+        points: 25
+        feedback: "Correcto: selector de clase"
+      - pattern: "background-color.*yellow"
+        points: 35
+        feedback: "Correcto: fondo amarillo"
+      - pattern: "font-weight.*bold"
+        points: 40
+        feedback: "Correcto: texto en negrita"
+
+practical_exercise:
+  title: "✨ Proyecto: Estilizar tarjeta de presentación"
+  description: |-
+    **Objetivo:** Aplicar CSS a tu tarjeta HTML para hacerla visualmente atractiva.
+
+    **Requisitos de estilo:**
+
+    1. **Estructura general:**
+       - Centrar todo el contenido en la página
+       - Establecer una fuente agradable
+       - Dar un color de fondo suave
+
+    2. **Título principal (h1):**
+       - Color distinto al negro
+       - Tamaño de fuente mayor
+       - Centrar el texto
+
+    3. **Imagen de perfil:**
+       - Hacer la imagen circular o redondeada
+       - Centrarla horizontalmente
+       - Tamaño máximo de 200px
+
+    4. **Párrafos y listas:**
+       - Espaciado adecuado entre líneas
+       - Máximo ancho para mejor lectura
+       - Margin para separar secciones
+
+    5. **Enlaces:**
+       - Color diferente
+       - Eliminar subrayado por defecto
+       - Efecto hover
+
+    **Código base sugerido:**
+    ```css
+    body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f4f4f4;
+    }
+
+    h1 {
+        color: #333;
+        text-align: center;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+    }
+
+    img {
+        display: block;
+        margin: 20px auto;
+        max-width: 200px;
+        border-radius: 50%;
+        border: 3px solid #ddd;
+    }
+
+    p {
+        text-align: center;
+        font-size: 1.1em;
+        color: #666;
+        margin: 20px 0;
+    }
+
+    ul {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+    ```
+
+code_exercise:
+  title: "🖌️ Completa los estilos"
+  description: "Completa estas reglas CSS para estilizar elementos específicos:"
+  template: |
+    /* Estilo para el cuerpo de la página */
+    body {
+        font-family: _________;
+        max-width: 800px;
+        margin: _________;
+        background-color: #f8f9fa;
+    }
+
+    /* Título principal */
+    h1 {
+        color: _________;
+        text-align: _________;
+        font-size: 2.5em;
+    }
+
+    /* Imagen redondeada y centrada */
+    .perfil {
+        width: 150px;
+        height: 150px;
+        border-radius: _________;
+        margin: _________;
+    }
+
+    /* Efecto hover en enlaces */
+    a:hover {
+        color: _________;
+        text-decoration: _________;
+    }
+  solution: |
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: #f8f9fa;
+    }
+
+    h1 {
+        color: #2c3e50;
+        text-align: center;
+        font-size: 2.5em;
+    }
+
+    .perfil {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        margin: 20px auto;
+    }
+
+    a:hover {
+        color: #007bff;
+        text-decoration: underline;
+    }
+
+mini_project:
+  title: "🏆 Desafío: CSS Box Model"
+  description: |-
+    **Crea una caja con las siguientes especificaciones exactas:**
+    
+    - Contenido: 200px × 100px
+    - Padding: 20px en todos los lados
+    - Border: 2px sólido azul
+    - Margin: 30px en todos los lados
+    - Fondo: color amarillo claro
+    - Texto centrado vertical y horizontalmente
+
+  template: |
+    .caja-perfecta {
+        /* Tu código aquí */
+    }
+  
+  solution: |
+    .caja-perfecta {
+        width: 200px;
+        height: 100px;
+        padding: 20px;
+        border: 2px solid blue;
+        margin: 30px;
+        background-color: lightyellow;
+        
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+validation:
+  auto_check: true
+  criteria:
+    - "Uso correcto de selectores CSS"
+    - "Aplicación apropiada del box model"
+    - "Colores y tipografía bien definidos"
+    - "Código CSS válido y bien estructurado"
+    - "Resultado visual atractivo y profesional"
+
+hints:
+  - id: h1
+    text: "Para centrar elementos horizontalmente usa 'margin: 0 auto' y para el contenido 'text-align: center'."
+    penalty_percent: 0.05
+  - id: h2
+    text: "El box model se lee desde adentro hacia afuera: content → padding → border → margin."
+    penalty_percent: 0.10
+  - id: h3
+    text: "Para hacer una imagen circular usa 'border-radius: 50%'."
+    penalty_percent: 0.10

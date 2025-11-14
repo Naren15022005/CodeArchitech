@@ -1,0 +1,30 @@
+id: "0-2"
+title: "Condicionales & estructuras de control"
+type: "mcq"
+difficulty: 1
+baseXp: 10
+tags:
+  - control-flow
+  - if
+  - loops
+statement: |-
+  Indica cuál es la salida del siguiente pseudocódigo:
+  ```
+  x = 0
+  for i in 1..3:
+    if i % 2 == 0:
+      x = x + 10
+    else:
+      x = x + 1
+  print(x)
+  ```
+options:
+  - value: "12"
+    correct: true
+  - value: "6"
+  - value: "11"
+  - value: "10"
+hints:
+  - id: h1
+    text: "Recorre i = 1,2,3; qué suma en cada paso?"
+    penalty_percent: 0.10

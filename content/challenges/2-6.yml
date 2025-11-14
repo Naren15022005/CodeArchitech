@@ -1,0 +1,484 @@
+id: "2-6"
+type: "theory_and_practice"
+difficulty: 5
+baseXp: 50
+tags:
+  - oop
+  - polymorphism
+  - overloading
+  - overriding
+  - interfaces
+  - static-polymorphism
+  - dynamic-polymorphism
+  - method-dispatch
+
+# Contenido teórico del módulo
+content:
+  introduction: |-
+    El polimorfismo es la capacidad de un objeto de tomar múltiples formas. Es uno de los pilares fundamentales de la programación orientada a objetos que permite que diferentes clases respondan al mismo mensaje de manera específica, facilitando código flexible y reutilizable.
+
+  sections:
+    - title: "Concepto de Polimorfismo"
+      content: |-
+        **¿Qué es el polimorfismo?**
+        El polimorfismo permite:
+        - **Una interfaz, múltiples implementaciones**: El mismo método funciona de manera diferente según el objeto
+        - **Flexibilidad**: Código que funciona con múltiples tipos
+        - **Extensibilidad**: Fácil agregar nuevos tipos sin modificar código existente
+        - **Abstracción**: Te enfocas en QUÉ hace, no en CÓMO lo hace
+
+        **Principio fundamental:**
+        "Una interfaz, múltiples implementaciones específicas"
+
+        **Beneficios principales:**
+        - Código más flexible y mantenible
+        - Facilita la reutilización
+        - Permite arquitecturas extensibles
+        - Base para patrones de diseño
+
+    - title: "Tipos de Polimorfismo"
+      content: |-
+        **1. POLIMORFISMO ESTÁTICO (Tiempo de compilación)**
+        - **Sobrecarga de métodos (Method Overloading)**
+        - Se resuelve en tiempo de compilación
+        - Mismo nombre, diferentes parámetros
+        - El compilador decide qué método llamar
+
+        **2. POLIMORFISMO DINÁMICO (Tiempo de ejecución)**
+        - **Sobrescritura de métodos (Method Overriding)**
+        - Se resuelve en tiempo de ejecución
+        - Herencia y métodos virtuales
+        - El tipo real del objeto determina qué método se ejecuta
+
+        **Diferencias clave:**
+        | Aspecto | Estático | Dinámico |
+        |---------|----------|----------|
+        | Resolución | Compilación | Ejecución |
+        | Mecanismo | Sobrecarga | Sobrescritura |
+        | Herencia | No requerida | Requerida |
+        | Flexibilidad | Menor | Mayor |
+
+    - title: "Polimorfismo en Tiempo de Compilación (Sobrecarga)"
+      content: |-
+        **Características de la sobrecarga:**
+        - Múltiples métodos con el mismo nombre en la misma clase
+        - Deben diferir en número o tipo de parámetros
+        - El compilador decide qué método llamar según los argumentos
+        - Proporciona conveniencia y legibilidad al código
+
+        **Ejemplo de sobrecarga:**
+        ```java
+        class Calculadora {
+            // Versión 1: dos enteros
+            public int sumar(int a, int b) {
+                return a + b;
+            }
+            
+            // Versión 2: tres enteros
+            public int sumar(int a, int b, int c) {
+                return a + b + c;
+            }
+            
+            // Versión 3: dos decimales
+            public double sumar(double a, double b) {
+                return a + b;
+            }
+        }
+        ```
+
+        **Reglas para sobrecarga:**
+        - Diferente número de parámetros
+        - Diferente tipo de parámetros
+        - Diferente orden de tipos de parámetros
+        - NO basta con cambiar el tipo de retorno
+
+    - title: "Polimorfismo en Tiempo de Ejecución (Sobrescritura)"
+      content: |-
+        **Características de la sobrescritura:**
+        - Una clase hija redefine un método de la clase padre
+        - Se usa la anotación @override para claridad
+        - El método a ejecutar se decide en tiempo de ejecución
+        - Se basa en el tipo real del objeto, no en el tipo de la referencia
+
+        **Ejemplo de sobrescritura:**
+        ```java
+        class Animal {
+            public void hacerSonido() {
+                System.out.println("El animal hace un sonido");
+            }
+        }
+
+        class Perro extends Animal {
+            @Override
+            public void hacerSonido() {
+                System.out.println("El perro ladra: ¡Guau!");
+            }
+        }
+
+        class Gato extends Animal {
+            @Override
+            public void hacerSonido() {
+                System.out.println("El gato maúlla: ¡Miau!");
+            }
+        }
+        ```
+
+        **Polimorfismo en acción:**
+        ```java
+        Animal[] animales = {
+            new Perro(),
+            new Gato(),
+            new Perro()
+        };
+
+        for (Animal animal : animales) {
+            animal.hacerSonido(); // Llama al método correcto según el tipo real
+        }
+        ```
+
+    - title: "Uso de Interfaces para Polimorfismo"
+      content: |-
+        **Las interfaces permiten:**
+        - Definir contratos que múltiples clases pueden implementar
+        - Polimorfismo sin necesidad de herencia
+        - Una clase puede implementar múltiples interfaces
+        - Separar lo que hace algo de cómo lo hace
+        - Mayor flexibilidad en el diseño de software
+
+        **Ejemplo con interfaces:**
+        ```java
+        interface Volador {
+            void volar();
+            double getAltitudMaxima();
+        }
+
+        interface Nadador {
+            void nadar();
+            double getVelocidadNado();
+        }
+
+        class Pajaro implements Volador {
+            @Override
+            public void volar() {
+                System.out.println("El pájaro vuela batiendo sus alas");
+            }
+            
+            @Override
+            public double getAltitudMaxima() {
+                return 1000.0;
+            }
+        }
+
+        class Pato implements Volador, Nadador {
+            @Override
+            public void volar() {
+                System.out.println("El pato vuela con sus alas");
+            }
+            
+            @Override
+            public double getAltitudMaxima() {
+                return 500.0;
+            }
+            
+            @Override
+            public void nadar() {
+                System.out.println("El pato nada con sus patas");
+            }
+            
+            @Override
+            public double getVelocidadNado() {
+                return 5.0;
+            }
+        }
+        ```
+
+    - title: "Ejemplo Completo: Sistema de Figuras"
+      content: |-
+        **Sistema de figuras geométricas que demuestra:**
+        - Uso de interfaces para definir comportamiento común
+        - Polimorfismo en tiempo de ejecución
+        - Cómo el mismo código funciona con diferentes tipos
+        - Flexibilidad para agregar nuevas figuras
+
+        **Interfaz base:**
+        ```java
+        interface Figura {
+            double calcularArea();
+            double calcularPerimetro();
+            String getTipo();
+        }
+        ```
+
+        **Implementaciones específicas:**
+        ```java
+        class Circulo implements Figura {
+            private double radio;
+            
+            public Circulo(double radio) {
+                this.radio = radio;
+            }
+            
+            @Override
+            public double calcularArea() {
+                return Math.PI * radio * radio;
+            }
+            
+            @Override
+            public double calcularPerimetro() {
+                return 2 * Math.PI * radio;
+            }
+            
+            @Override
+            public String getTipo() {
+                return "Círculo";
+            }
+        }
+
+        class Rectangulo implements Figura {
+            private double ancho, alto;
+            
+            public Rectangulo(double ancho, double alto) {
+                this.ancho = ancho;
+                this.alto = alto;
+            }
+            
+            @Override
+            public double calcularArea() {
+                return ancho * alto;
+            }
+            
+            @Override
+            public double calcularPerimetro() {
+                return 2 * (ancho + alto);
+            }
+            
+            @Override
+            public String getTipo() {
+                return "Rectángulo";
+            }
+        }
+        ```
+
+        **Uso polimórfico:**
+        ```java
+        Figura[] figuras = {
+            new Circulo(5.0),
+            new Rectangulo(4.0, 6.0),
+            new Triangulo(3.0, 4.0, 5.0, 5.0)
+        };
+
+        double areaTotal = 0;
+        for (Figura figura : figuras) {
+            double area = figura.calcularArea(); // Polimorfismo dinámico
+            double perimetro = figura.calcularPerimetro();
+            String tipo = figura.getTipo();
+            
+            System.out.println(tipo + ": Área = " + area + ", Perímetro = " + perimetro);
+            areaTotal += area;
+        }
+
+        System.out.println("Área total: " + areaTotal);
+        ```
+
+    - title: "Ventajas y Principios del Polimorfismo"
+      content: |-
+        **Ventajas principales:**
+        1. **FLEXIBILIDAD**: Código que funciona con múltiples tipos
+        2. **EXTENSIBILIDAD**: Fácil agregar nuevos tipos sin modificar código existente
+        3. **MANTENIBILIDAD**: Cambios localizados en cada implementación
+        4. **REUTILIZACIÓN**: El mismo código sirve para diferentes objetos
+        5. **ABSTRACCIÓN**: Te enfocas en QUÉ hace, no en CÓMO lo hace
+        6. **TESTING**: Fácil crear mocks e implementaciones de prueba
+
+        **Cuándo usar polimorfismo:**
+        - Cuando tienes múltiples clases que realizan la misma acción de manera diferente
+        - Cuando quieres que el código sea extensible para nuevos tipos
+        - Cuando necesitas tratar objetos diferentes de manera uniforme
+        - Cuando quieres separar la interfaz de la implementación
+        - Cuando el comportamiento específico se decide en tiempo de ejecución
+
+        **Principios fundamentales:**
+        1. Una interfaz, múltiples implementaciones específicas
+        2. Sobrecarga para conveniencia (tiempo de compilación)
+        3. Sobrescritura para especialización (tiempo de ejecución)
+        4. Interfaces para contratos flexibles sin herencia
+        5. El tipo real del objeto determina qué método se ejecuta
+        6. Facilita código flexible, extensible y mantenible
+        7. Fundamental para patrones de diseño y arquitecturas modernas
+        8. Permite el principio abierto/cerrado: abierto para extensión, cerrado para modificación
+
+# Desafíos prácticos
+challenges:
+  - type: "multiple_choice"
+    question: "¿Cuál es la diferencia principal entre polimorfismo estático y dinámico?"
+    options:
+      - "El estático usa herencia, el dinámico no"
+      - "El estático se resuelve en compilación, el dinámico en ejecución"
+      - "El estático es más rápido, el dinámico más lento"
+      - "No hay diferencia real entre ambos"
+    correct: 1
+    explanation: "El polimorfismo estático (sobrecarga) se resuelve en tiempo de compilación, mientras que el dinámico (sobrescritura) se resuelve en tiempo de ejecución según el tipo real del objeto."
+
+  - type: "multiple_choice"
+    question: "¿Qué permite la sobrecarga de métodos?"
+    options:
+      - "Redefinir métodos de la clase padre"
+      - "Tener múltiples métodos con el mismo nombre pero diferentes parámetros"
+      - "Implementar múltiples interfaces"
+      - "Crear objetos polimórficos"
+    correct: 1
+    explanation: "La sobrecarga permite tener múltiples métodos con el mismo nombre en la misma clase, siempre que difieran en número o tipo de parámetros."
+
+  - type: "multiple_choice"
+    question: "¿Cuál es el mecanismo principal del polimorfismo dinámico?"
+    options:
+      - "Sobrecarga de métodos"
+      - "Sobrescritura de métodos"
+      - "Implementación de interfaces"
+      - "Uso de constructores"
+    correct: 1
+    explanation: "El polimorfismo dinámico se basa principalmente en la sobrescritura de métodos, donde una clase hija redefine un método de la clase padre."
+
+  - type: "code_analysis"
+    question: "Analiza este código y determina qué se imprimirá:"
+    code: |-
+      class Animal {
+          public void hacerSonido() {
+              System.out.println("Sonido genérico");
+          }
+      }
+
+      class Perro extends Animal {
+          @Override
+          public void hacerSonido() {
+              System.out.println("Guau!");
+          }
+      }
+
+      Animal animal = new Perro();
+      animal.hacerSonido();
+    options:
+      - "Sonido genérico"
+      - "Guau!"
+      - "Error de compilación"
+      - "No imprime nada"
+    correct: 1
+    explanation: "Aunque la referencia es de tipo Animal, el objeto real es un Perro. En tiempo de ejecución se ejecuta el método hacerSonido() de la clase Perro, imprimiendo 'Guau!'."
+
+  - type: "multiple_choice"
+    question: "¿Qué ventaja principal ofrecen las interfaces para el polimorfismo?"
+    options:
+      - "Son más rápidas que las clases"
+      - "Permiten polimorfismo sin necesidad de herencia"
+      - "Reducen el uso de memoria"
+      - "Simplifican la sintaxis del código"
+    correct: 1
+    explanation: "Las interfaces permiten que clases no relacionadas por herencia implementen el mismo contrato, facilitando el polimorfismo sin una jerarquía de clases común."
+
+  - type: "practical"
+    question: "Implementa una interfaz 'Reproducible' con un método 'reproducir()' y crea dos clases 'Cancion' y 'Video' que la implementen de manera diferente."
+    template: |-
+      interface Reproducible {
+          // Definir método reproducir
+      }
+
+      class Cancion implements Reproducible {
+          private String titulo;
+          
+          public Cancion(String titulo) {
+              this.titulo = titulo;
+          }
+          
+          // Implementar reproducir para canciones
+      }
+
+      class Video implements Reproducible {
+          private String nombre;
+          
+          public Video(String nombre) {
+              this.nombre = nombre;
+          }
+          
+          // Implementar reproducir para videos
+      }
+    solution: |-
+      interface Reproducible {
+          void reproducir();
+      }
+
+      class Cancion implements Reproducible {
+          private String titulo;
+          
+          public Cancion(String titulo) {
+              this.titulo = titulo;
+          }
+          
+          @Override
+          public void reproducir() {
+              System.out.println("Reproduciendo canción: " + titulo);
+          }
+      }
+
+      class Video implements Reproducible {
+          private String nombre;
+          
+          public Video(String nombre) {
+              this.nombre = nombre;
+          }
+          
+          @Override
+          public void reproducir() {
+              System.out.println("Reproduciendo video: " + nombre);
+          }
+      }
+    validation:
+      - "Interfaz Reproducible definida correctamente"
+      - "Método reproducir() sin parámetros"
+      - "Clases implementan la interfaz"
+      - "Uso correcto de @Override"
+      - "Implementaciones específicas para cada tipo"
+
+# Evaluación del módulo
+evaluation:
+  min_score: 0.8
+  questions: 12
+  time_limit: 900 # 15 minutos
+  
+  topics:
+    - name: "Conceptos fundamentales del polimorfismo"
+      weight: 0.2
+    - name: "Polimorfismo estático vs dinámico"
+      weight: 0.25
+    - name: "Sobrecarga y sobrescritura"
+      weight: 0.25
+    - name: "Uso de interfaces"
+      weight: 0.15
+    - name: "Aplicaciones prácticas"
+      weight: 0.15
+
+# Recursos adicionales
+resources:
+  - title: "Polimorfismo en Java - Oracle"
+    url: "https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html"
+    type: "documentation"
+  
+  - title: "Understanding Polymorphism"
+    url: "https://www.geeksforgeeks.org/polymorphism-in-java/"
+    type: "tutorial"
+  
+  - title: "Interface vs Abstract Class"
+    url: "https://www.javatpoint.com/difference-between-abstract-class-and-interface"
+    type: "comparison"
+
+# Prerrequisitos
+prerequisites:
+  - "2-1" # Introducción a POO
+  - "2-2" # Clases y objetos
+  - "2-3" # Atributos y métodos
+  - "2-4" # Encapsulamiento
+  - "2-5" # Herencia
+
+# Módulos que este desbloquea
+unlocks:
+  - "2-7" # Abstracción (si existe)
+  - "3-1" # Siguiente mundo/tema
